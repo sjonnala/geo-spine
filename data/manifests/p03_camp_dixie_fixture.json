@@ -1,0 +1,113 @@
+{
+  "_note": "Build manifest for the SYNTHETIC Product 03 Camp + Dixie fixture build (G-303), checked by tools/ci/license_guard.py (ADR-005). Releases come from tests/fixtures/releases_p03.fixture.yaml via --catalog. Structure-grain tables stay internal; the only public table is the res-8 k>=10 publication table.",
+  "build_id": "fixture-g303",
+  "artifacts": [
+    {
+      "name": "p03_curated_dins",
+      "path": "data/curated/p03/fixture-g303/dins_structures.parquet",
+      "inputs": [
+        "fixture_calfire_dins_camp_2018-11-08",
+        "fixture_calfire_dins_dixie_2021-07-13"
+      ],
+      "columns": [
+        "structure_id",
+        "fire",
+        "label_binary",
+        "label_ordinal",
+        "structure_category",
+        "year_built",
+        "year_missing",
+        "hardening_attributes",
+        "block_r7",
+        "cell_r8",
+        "release_ids",
+        "method_ver",
+        "build_id"
+      ],
+      "grain": "structure",
+      "_grain_reason": "structure rows with labels stay internal; APN, site address and owner fields never enter this table (ADR-005 P1, G-101 Trap 2)",
+      "public": false,
+      "commercial": false
+    },
+    {
+      "name": "p03_embedding_delta_r9",
+      "path": "data/features/embedding_delta/0.1.0/fixture-g303.parquet",
+      "inputs": [
+        "fixture_aef_camp_2017_2019",
+        "fixture_aef_dixie_2020_2022"
+      ],
+      "columns": [
+        "h3_r9",
+        "year_a",
+        "year_b",
+        "cosine_distance",
+        "release_ids",
+        "method_ver",
+        "build_id"
+      ],
+      "grain": "h3_r9",
+      "_grain_reason": "res-9 cells are household-scale, so this table is internal only (ADR-005 P2)",
+      "public": false,
+      "commercial": false
+    },
+    {
+      "name": "p03_frozen_model",
+      "path": "tests/fixtures/p03/prereg.json",
+      "inputs": [
+        "fixture_calfire_dins_camp_2018-11-08",
+        "fixture_aef_camp_2017_2019"
+      ],
+      "columns": [
+        "frozen_model_sha256",
+        "method_ver",
+        "seed",
+        "reps",
+        "importance_reps",
+        "metrics",
+        "pass_rules",
+        "config"
+      ],
+      "grain": "model",
+      "_inputs_reason": "trained on Camp only; Dixie is not an input to the frozen model",
+      "public": false,
+      "commercial": false
+    },
+    {
+      "name": "p03_publication_r8",
+      "path": "data/decisions/p03/fixture-g303/publication_r8.parquet",
+      "inputs": [
+        "fixture_calfire_dins_dixie_2021-07-13",
+        "fixture_aef_dixie_2020_2022"
+      ],
+      "columns": [
+        "h3_cell",
+        "res",
+        "n",
+        "destroyed",
+        "destroyed_share",
+        "release_ids",
+        "build_id"
+      ],
+      "grain": "h3_r8",
+      "k_anon_min": 10,
+      "_grain_reason": "res-8 cells with at least 10 structures; suppressed cells show no count or rate; res-7 remainder rows only under Director call 3",
+      "public": true,
+      "commercial": false
+    },
+    {
+      "name": "p03_memo",
+      "path": "tests/fixtures/memos/p03_camp_dixie_memo.md",
+      "inputs": [
+        "fixture_calfire_dins_camp_2018-11-08",
+        "fixture_aef_camp_2017_2019",
+        "fixture_calfire_dins_dixie_2021-07-13",
+        "fixture_aef_dixie_2020_2022",
+        "fixture_p03_protocol_2026-12-02"
+      ],
+      "columns": [],
+      "grain": "aggregate",
+      "public": false,
+      "commercial": false
+    }
+  ]
+}

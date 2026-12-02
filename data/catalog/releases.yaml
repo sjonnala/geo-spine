@@ -146,3 +146,151 @@ releases:
     commercial_ok: false
     status: pending_download
     notes: Licence not stated [U]; cite figures only, never redistribute the data.
+
+  # Product 03 AlphaEarth tiles (G-204 table 2.2, read from the live bucket 2026-11-27 [V]). Pinned by
+  # GCS generation + md5 under Director call 1's default (aef_pin_policy=generation_md5); a whole-tile
+  # sha256 is filled only if the Director picks sha256_download. 2018 (Camp) and 2021 (Dixie) are
+  # skipped on purpose: those annual composites include post-ignition pixels.
+  - release_id: google_aef_camp_2017_xkjgb7g0reqcdu90l-0000008192-0000008192
+    source_id: google_aef
+    vintage: "2017"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/10N/xkjgb7g0reqcdu90l-0000008192-0000008192.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Camp pre-fire tile, UTM zone 10N; GCS generation 1763403428603557,
+      md5 +yMFr4c9aYRY7OCvvmQOHw==, 3473644148 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_camp_2017_x3rgwp0fowo2bvkic-0000000000-0000008192
+    source_id: google_aef
+    vintage: "2017"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2017/10N/x3rgwp0fowo2bvkic-0000000000-0000008192.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Camp pre-fire tile, UTM zone 10N; GCS generation 1763403655507670,
+      md5 m63L1huSmEqDhcG/0m4FhQ==, 3445852580 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_camp_2019_xqxb0iupqezkj7gbe-0000008192-0000008192
+    source_id: google_aef
+    vintage: "2019"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2019/10N/xqxb0iupqezkj7gbe-0000008192-0000008192.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Camp post-fire tile, UTM zone 10N; GCS generation 1759322250704256,
+      md5 hJs7APXhZHrFskA6KHD4cQ==, 3499321442 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_camp_2019_x5mbahjn9h0xamfaq-0000000000-0000008192
+    source_id: google_aef
+    vintage: "2019"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2019/10N/x5mbahjn9h0xamfaq-0000000000-0000008192.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Camp post-fire tile, UTM zone 10N; GCS generation 1759319614526896,
+      md5 E2ElDvvaamT3v76UTbIdPw==, 3510361320 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_dixie_2020_xtcd1sa20t5m0yn2b-0000008192-0000008192
+    source_id: google_aef
+    vintage: "2020"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2020/10N/xtcd1sa20t5m0yn2b-0000008192-0000008192.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Dixie pre-fire tile, UTM zone 10N; GCS generation 1759305850291213,
+      md5 /DCBF1xcvemjyjaNMkVXPw==, 3488365452 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_dixie_2020_xxeea05skkwe4r83f-0000000000-0000008192
+    source_id: google_aef
+    vintage: "2020"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2020/10N/xxeea05skkwe4r83f-0000000000-0000008192.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Dixie pre-fire tile, UTM zone 10N; GCS generation 1759311143731934,
+      md5 7eRwDNBy5EILAEcTC2ynVw==, 3564185001 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_dixie_2020_xvkqhaxxs2yoem8o2-0000008192-0000000000
+    source_id: google_aef
+    vintage: "2020"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2020/10N/xvkqhaxxs2yoem8o2-0000008192-0000000000.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Dixie pre-fire tile, UTM zone 10N; GCS generation 1759305914595124,
+      md5 38gLbKr+pdCAURif8E2jxw==, 3675700326 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_dixie_2020_xzprotepn9l9qusmq-0000000000-0000000000
+    source_id: google_aef
+    vintage: "2020"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2020/10N/xzprotepn9l9qusmq-0000000000-0000000000.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Dixie pre-fire tile, UTM zone 10N; GCS generation 1759314206247335,
+      md5 9mPte6PNdlt2OJZXlH03cA==, 3361942217 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_dixie_2022_xjau88u25t1w95g9d-0000008192-0000008192
+    source_id: google_aef
+    vintage: "2022"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2022/10N/xjau88u25t1w95g9d-0000008192-0000008192.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Dixie post-fire tile, UTM zone 10N; GCS generation 1759312945995452,
+      md5 xDWU67OjhR1+4vmvEoiBkA==, 3481149655 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_dixie_2022_xj4u9yfjsocv860ls-0000000000-0000008192
+    source_id: google_aef
+    vintage: "2022"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2022/10N/xj4u9yfjsocv860ls-0000000000-0000008192.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Dixie post-fire tile, UTM zone 10N; GCS generation 1759319387491019,
+      md5 NAE4FK/lBB1pLAjpF8j9yw==, 3548489081 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_dixie_2022_xucysryzaiwtt0j70-0000008192-0000000000
+    source_id: google_aef
+    vintage: "2022"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2022/10N/xucysryzaiwtt0j70-0000008192-0000000000.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Dixie post-fire tile, UTM zone 10N; GCS generation 1759313672425354,
+      md5 PfFiBQzbcmmEkHAq077twg==, 3662362249 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  - release_id: google_aef_dixie_2022_xwgtdmijci7b27jj2-0000000000-0000000000
+    source_id: google_aef
+    vintage: "2022"
+    url: gs://alphaearth_foundations/satellite_embedding/v1/annual/2022/10N/xwgtdmijci7b27jj2-0000000000-0000000000.tiff
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Dixie post-fire tile, UTM zone 10N; GCS generation 1759317276237567,
+      md5 1e6TyfRAMF/g8MSah8iARw==, 3365218233 bytes [V 2026-11-27]. Range reads only (G-204 2.3).

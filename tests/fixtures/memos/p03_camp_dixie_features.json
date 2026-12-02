@@ -1,0 +1,761 @@
+{
+  "allowed_releases": [
+    "fixture_aef_camp_2017_2019",
+    "fixture_aef_dixie_2020_2022",
+    "fixture_calfire_dins_camp_2018-11-08",
+    "fixture_calfire_dins_dixie_2021-07-13",
+    "fixture_p03_protocol_2026-12-02"
+  ],
+  "rows": [
+    {
+      "feature_id": "ref_ccr_title",
+      "value": 10.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "ref_ccr_section",
+      "value": 2644.9,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "ref_ccr_paragraph",
+      "value": 1.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "ref_items_total",
+      "value": 12.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "ref_ring_ft",
+      "value": 5.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "ref_combustible_structures_ft",
+      "value": 30.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "ref_vertical_clearance_in",
+      "value": 6.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "param_ci_level_pct",
+      "value": 95.0,
+      "unit": "%",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "param_bootstrap_reps",
+      "value": 500.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "param_importance_reps",
+      "value": 200.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "param_k_min",
+      "value": 10.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "param_publication_res",
+      "value": 8.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "param_block_res",
+      "value": 7.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "param_embedding_dims",
+      "value": 64.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "param_max_missingness_gap_pts",
+      "value": 5.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "param_min_informative_strata",
+      "value": 20.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "model_l2",
+      "value": 100.0,
+      "unit": "",
+      "release_id": "fixture_p03_protocol_2026-12-02"
+    },
+    {
+      "feature_id": "model_validation_auroc",
+      "value": 0.797,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "camp_records",
+      "value": 23624.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "camp_rows_model",
+      "value": 19455.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "camp_destroyed_pct",
+      "value": 82.3,
+      "unit": "%",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "camp_placeholder_year_pct",
+      "value": 12.3,
+      "unit": "%",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "camp_address_mismatch_pct",
+      "value": 7.8,
+      "unit": "%",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "dixie_records",
+      "value": 3841.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "dixie_rows_model",
+      "value": 3201.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "dixie_destroyed_pct",
+      "value": 34.9,
+      "unit": "%",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "a_brier",
+      "value": 0.409,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "a_bss_raw",
+      "value": -0.798,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "a_ece_raw",
+      "value": 0.444,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "a_citl_raw",
+      "value": 0.444,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "a_offset",
+      "value": -2.204,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "a_bss_recal",
+      "value": 0.076,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "a_ece_recal",
+      "value": 0.032,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "a_auroc",
+      "value": 0.67,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_auroc_lo",
+      "value": 0.644,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_auroc_hi",
+      "value": 0.693,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "b_emb_auroc",
+      "value": 0.901,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "b_emb_auroc_lo",
+      "value": 0.886,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "b_emb_auroc_hi",
+      "value": 0.913,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "b_ndvi_auroc",
+      "value": 0.807,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "b_ndvi_auroc_lo",
+      "value": 0.78,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "b_ndvi_auroc_hi",
+      "value": 0.831,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "b_diff",
+      "value": 0.093,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "b_diff_lo",
+      "value": 0.072,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "b_diff_hi",
+      "value": 0.117,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_emb_pre_64d",
+      "value": 0.047,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_emb_pre_64d_lo",
+      "value": 0.025,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_emb_pre_64d_hi",
+      "value": 0.069,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_hardening",
+      "value": 0.08,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_hardening_lo",
+      "value": 0.067,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_hardening_hi",
+      "value": 0.106,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_slope",
+      "value": 0.037,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_slope_lo",
+      "value": 0.025,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_slope_hi",
+      "value": 0.046,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_year_built",
+      "value": 0.001,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_year_built_lo",
+      "value": -0.001,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "a_importance_year_built_hi",
+      "value": 0.004,
+      "unit": "",
+      "release_id": "fixture_aef_dixie_2020_2022"
+    },
+    {
+      "feature_id": "gate_ventscreen_missing_destroyed_pct",
+      "value": 35.3,
+      "unit": "%",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "gate_ventscreen_missing_no_damage_pct",
+      "value": 5.1,
+      "unit": "%",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_harden_class_a_roof",
+      "value": -0.082,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_harden_class_a_roof_lo",
+      "value": -0.093,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_harden_class_a_roof_hi",
+      "value": -0.07,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_harden_class_a_roof",
+      "value": -0.085,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_harden_class_a_roof_lo",
+      "value": -0.098,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_harden_class_a_roof_hi",
+      "value": -0.072,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_dixie_harden_class_a_roof",
+      "value": -0.124,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_harden_class_a_roof_lo",
+      "value": -0.154,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_harden_class_a_roof_hi",
+      "value": -0.09,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_harden_class_a_roof",
+      "value": -0.119,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_harden_class_a_roof_lo",
+      "value": -0.155,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_harden_class_a_roof_hi",
+      "value": -0.081,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_camp_harden_enclosed_eaves",
+      "value": -0.074,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_harden_enclosed_eaves_lo",
+      "value": -0.085,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_harden_enclosed_eaves_hi",
+      "value": -0.062,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_harden_enclosed_eaves",
+      "value": -0.075,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_harden_enclosed_eaves_lo",
+      "value": -0.087,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_harden_enclosed_eaves_hi",
+      "value": -0.062,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_dixie_harden_enclosed_eaves",
+      "value": -0.091,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_harden_enclosed_eaves_lo",
+      "value": -0.123,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_harden_enclosed_eaves_hi",
+      "value": -0.061,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_harden_enclosed_eaves",
+      "value": -0.089,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_harden_enclosed_eaves_lo",
+      "value": -0.125,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_harden_enclosed_eaves_hi",
+      "value": -0.056,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_camp_surround_fence_5ft",
+      "value": -0.005,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_surround_fence_5ft_lo",
+      "value": -0.016,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_surround_fence_5ft_hi",
+      "value": 0.007,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_surround_fence_5ft",
+      "value": -0.168,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_surround_fence_5ft_lo",
+      "value": -0.192,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_surround_fence_5ft_hi",
+      "value": -0.144,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_dixie_surround_fence_5ft",
+      "value": 0.014,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_surround_fence_5ft_lo",
+      "value": -0.022,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_surround_fence_5ft_hi",
+      "value": 0.047,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_surround_fence_5ft",
+      "value": -0.277,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_surround_fence_5ft_lo",
+      "value": -0.343,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_surround_fence_5ft_hi",
+      "value": -0.209,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_camp_surround_30ft_structures",
+      "value": -0.002,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_surround_30ft_structures_lo",
+      "value": -0.012,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_surround_30ft_structures_hi",
+      "value": 0.007,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_surround_30ft_structures",
+      "value": -0.003,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_surround_30ft_structures_lo",
+      "value": -0.013,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_surround_30ft_structures_hi",
+      "value": 0.007,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_dixie_surround_30ft_structures",
+      "value": -0.005,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_surround_30ft_structures_lo",
+      "value": -0.036,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_surround_30ft_structures_hi",
+      "value": 0.028,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_surround_30ft_structures",
+      "value": 0.002,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_surround_30ft_structures_lo",
+      "value": -0.033,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_surround_30ft_structures_hi",
+      "value": 0.033,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_camp_harden_windows",
+      "value": -0.004,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_harden_windows_lo",
+      "value": -0.014,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_camp_harden_windows_hi",
+      "value": 0.006,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_harden_windows",
+      "value": -0.005,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_harden_windows_lo",
+      "value": -0.015,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "crude_camp_harden_windows_hi",
+      "value": 0.007,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_camp_2018-11-08"
+    },
+    {
+      "feature_id": "rd_dixie_harden_windows",
+      "value": -0.003,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_harden_windows_lo",
+      "value": -0.032,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "rd_dixie_harden_windows_hi",
+      "value": 0.023,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_harden_windows",
+      "value": -0.012,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_harden_windows_lo",
+      "value": -0.049,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "crude_dixie_harden_windows_hi",
+      "value": 0.023,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "pub_res8_cells",
+      "value": 103.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "pub_res8_suppressed",
+      "value": 484.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "pub_res8_structures",
+      "value": 1287.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "pub_secondary_risk_parents",
+      "value": 0.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "pub_res7_remainders",
+      "value": 90.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    },
+    {
+      "feature_id": "pub_fallback_structures",
+      "value": 3201.0,
+      "unit": "",
+      "release_id": "fixture_calfire_dins_dixie_2021-07-13"
+    }
+  ]
+}

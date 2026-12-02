@@ -7,11 +7,14 @@ Wave G2 shipped the five bounded contexts, the release catalog, the CI guards, K
 and the Product 01 Santa Clara childcare **licensed-capacity gap** scaffold. Wave G3 (G-301) moves Product 01
 to **2SFCA** (Kernel #2), adds licence rule L4 for restricted inputs, a pinned Valhalla compose file with a
 replayable HTTP client, and a static MapLibre + PMTiles viewer. Wave G4 (G-302) adds Product 02, the
-California **Insurability Copilot**, on the same spine.
+California **Insurability Copilot**, on the same spine. Wave G5 (G-303) adds Product 03, the Camp (2018) and
+Dixie (2021) **survivor analysis** with the AlphaEarth embedding-delta kernel, and feeds its evidence back into
+Product 02's mitigation order.
 
 All Santa Clara data in `tests/fixtures/` is **synthetic**. The Valhalla isochrone fixture and the
 origin-destination matrix cassette are hand-built, not recordings from a Valhalla server. The Butte County
-Product 02 data in `tests/fixtures/butte/` is synthetic too.
+Product 02 data in `tests/fixtures/butte/` is synthetic too, and so is the Camp and Dixie data in
+`tests/fixtures/p03/`: no real DINS record, structure, address or AlphaEarth pixel.
 
 ## Product 02: Insurability Copilot
 A homeowner tool for 10 CCR § 2644.9, California's "Safer from Wildfires" rule. It is not a risk score.
@@ -25,6 +28,24 @@ A homeowner tool for 10 CCR § 2644.9, California's "Safer from Wildfires" rule.
   parameter is a row of a pinned release, so ADR-004 grounding checks them all.
 - `web/p02-insurability-copilot/` is a zero-build viewer. Its deadline calendar mirrors the Python one and
   is parity-tested through node. It never contacts an insurer; the homeowner sends every letter.
+
+## Product 03: Camp + Dixie survivor analysis
+Built from the approved G-204 Survival Reference Kit. Camp trains, Dixie tests, and Dixie is opened once.
+- `compute.embedding_delta` (the embedding-delta kernel, numbered #3 on the task board; note that
+  `wildfire_mitigation` also calls itself Kernel #3) dequantizes AlphaEarth 64-D vectors and computes the
+  pre/post cosine delta per H3 res-9 cell. The 12 annual tiles are pinned by GCS generation and md5.
+- `compute.survival_eval` holds the deterministic statistics: ridge logistic, AUROC, Brier skill, ECE,
+  calibration-in-the-large, res-7 block bootstrap, grouped permutation importance, and the Mantel-Haenszel
+  risk difference stratified by res-7 block and code era.
+- `identity.dins` applies the DINS row rules: count gates, YEARBUILT sentinels, the differential-missingness
+  gate, and the PII and post-fire feature bans.
+- `decision.p03_protocol` trains on Camp only and freezes the model by hash; `decision.p03_evaluate` opens
+  Dixie only after the hash matches the pre-registration. Track A is ex-ante; Track B (cosine delta vs NDVI)
+  is detection only.
+- `decision.p03_flywheel` tiers each Product 02 mitigation (supported, confounded, not replicated and so on)
+  and re-ranks the next steps without changing the Product 02 score. Associations only, never causation.
+- `surface.p03_publication` publishes res-8 cells with k >= 10; `surface.p03_memo` writes a grounded memo.
+- The five Director calls still open after G-204 are config fields in `decision.p03_config`.
 
 ## Why 2SFCA
 The Wave G2 ratio gave each cell every seat within 15 minutes, so a seat reachable from five cells was
@@ -64,6 +85,7 @@ python3 -m pip install -e ".[dev]"
 make ci          # lint, typecheck, import boundaries, catalog, licence guard, memo grounding, pytest
 make fixtures    # regenerate the synthetic fixtures, cassette, viewer data and pinned checksums
 make fixtures-p02 # regenerate the synthetic Butte County fixtures, memos and viewer cards (needs h3)
+make fixtures-p03 # regenerate the synthetic Camp + Dixie fixtures, pre-registration and memo (numpy only)
 make tiles       # build tiles/01/fixture-g301.pmtiles (needs tippecanoe)
 make valhalla-up # start a local Valhalla (needs Docker and an OSM extract in docker/valhalla/custom_files)
 ```
@@ -73,4 +95,5 @@ extensions and skips (never fakes) when they can't be downloaded; the shim varia
 
 ## Attribution
 Routing data, when built, is © OpenStreetMap contributors (ODbL-1.0). See `data/catalog/releases.yaml` for
-each source's licence and attribution notes.
+each source's licence and attribution notes. AlphaEarth embeddings, when used: "The AlphaEarth Foundations
+Satellite Embedding dataset is produced by Google and Google DeepMind." (CC-BY-4.0).
