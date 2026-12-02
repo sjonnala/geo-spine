@@ -1,0 +1,57 @@
+# SYNTHETIC Product 03 fixture catalog for CI. Regenerate with `make fixtures-p03`; do not hand-edit.
+releases:
+- release_id: fixture_calfire_dins_camp_2018-11-08
+  source_id: fixture_calfire_dins
+  vintage: '2018-11-08'
+  url: fixture://tests/fixtures/p03/camp_spec_synthetic.json
+  sha256: d874fb40f8cfb43c83f7e798d75e25ac1f1f73e784fd546364a74fce181d0d39
+  license_spdx: LicenseRef-fixture-mirrors-CC-BY-4.0
+  license_class: permissive
+  commercial_ok: true
+  retrieved_at: '2026-12-02T00:00:00+00:00'
+  status: pinned
+  notes: SYNTHETIC DINS-shaped Camp structure table spec.
+- release_id: fixture_aef_camp_2017_2019
+  source_id: fixture_google_aef
+  vintage: '2019'
+  url: fixture://tests/fixtures/p03/camp_spec_synthetic.json
+  sha256: d874fb40f8cfb43c83f7e798d75e25ac1f1f73e784fd546364a74fce181d0d39
+  license_spdx: LicenseRef-fixture-mirrors-CC-BY-4.0
+  license_class: permissive
+  commercial_ok: true
+  retrieved_at: '2026-12-02T00:00:00+00:00'
+  status: pinned
+  notes: SYNTHETIC AlphaEarth-shaped Camp vectors (same spec).
+- release_id: fixture_calfire_dins_dixie_2021-07-13
+  source_id: fixture_calfire_dins
+  vintage: '2021-07-13'
+  url: fixture://tests/fixtures/p03/dixie/dixie_spec_synthetic.json
+  sha256: bb6b07cddca7f43e53f8d014a6de12e42ae19b90aaba1dab0628bdac883c8b54
+  license_spdx: LicenseRef-fixture-mirrors-CC-BY-4.0
+  license_class: permissive
+  commercial_ok: true
+  retrieved_at: '2026-12-02T00:00:00+00:00'
+  status: pinned
+  notes: SYNTHETIC DINS-shaped Dixie structure table spec.
+- release_id: fixture_aef_dixie_2020_2022
+  source_id: fixture_google_aef
+  vintage: '2022'
+  url: fixture://tests/fixtures/p03/dixie/dixie_spec_synthetic.json
+  sha256: bb6b07cddca7f43e53f8d014a6de12e42ae19b90aaba1dab0628bdac883c8b54
+  license_spdx: LicenseRef-fixture-mirrors-CC-BY-4.0
+  license_class: permissive
+  commercial_ok: true
+  retrieved_at: '2026-12-02T00:00:00+00:00'
+  status: pinned
+  notes: SYNTHETIC AlphaEarth-shaped Dixie vectors (same spec).
+- release_id: fixture_p03_protocol_2026-12-02
+  source_id: fixture_p03_protocol
+  vintage: '2026-12-02'
+  url: fixture://tests/fixtures/p03/prereg.json
+  sha256: 20118d515655919bf2a73e4a832566bffaa83e3b7126c62bc2b7df253f69207e
+  license_spdx: LicenseRef-fixture-mirrors-CC-BY-4.0
+  license_class: permissive
+  commercial_ok: true
+  retrieved_at: '2026-12-02T00:00:00+00:00'
+  status: pinned
+  notes: SYNTHETIC Pre-registration written before Dixie.
