@@ -1,0 +1,12 @@
+{
+  "angular_sigma_frac": 0.5,
+  "calibration_status": "UNCONFIRMED_SYNTHETIC",
+  "cone_half_angle_deg": 30.0,
+  "config_hash": "7d478557aa9fb23622806848c0046163911d64bd8db82d0a23a10e351d0ca56d",
+  "decay_length_km": 3.0,
+  "facility_release_id": "fixture_p06_facilities_2026-12-07",
+  "high_likelihood_min_weight": 0.7,
+  "low_wind_m_s": 1.5,
+  "max_fetch_km": 10.0,
+  "schema": "p06-attribution-config/1.0"
+}

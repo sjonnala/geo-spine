@@ -1,5 +1,5 @@
-"""Kernel #4, Embedding Delta (Product 03, Compute context). The board calls it Kernel #3; that
-number is already used by ``wildfire_mitigation``, so the code says #4.
+"""Kernel #4, Embedding Delta (Product 03, Compute context). The G-204 kit and the task board call it
+"Kernel #3"; #3 is ``wildfire_mitigation`` in this repo (see the registry in ``spine.compute``).
 
 AlphaEarth Foundations Satellite Embedding v1 (annual, 10 m, 64 int8 bands A00..A63, CC-BY-4.0,
 "produced by Google and Google DeepMind"), handled as in the approved G-204 kit, section 2:

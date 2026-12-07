@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product 05 EUDR Receipt Inspector</title>
+  <!-- One file, zero dependencies, zero network: works from file:// or GitHub Pages. -->
+  <style>
+    :root { --bg: #ffffff; --fg: #1d2330; --muted: #5b6475; --line: #d9dde5; --panel: #f5f7fa;
+      --ok: #1f7a43; --bad: #b3261e; --green: #2e7d32; --amber: #b26a00; --red: #c62828; --na: #6b7280; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #14171c; --fg: #e7eaf0; --muted: #a0a8b8; --line: #2c323c; --panel: #1b2027;
+        --ok: #5cc98a; --bad: #ff8a80; --green: #66bb6a; --amber: #ffb74d; --red: #ef5350; --na: #9ca3af; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg);
+      color: var(--fg); }
+    header, main { max-width: 1120px; margin: 0 auto; padding: 16px 20px; }
+    h1 { font-size: 22px; margin: 8px 0 4px; }
+    h2 { font-size: 17px; margin: 24px 0 8px; }
+    .muted { color: var(--muted); }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+    #drop { border: 2px dashed var(--line); border-radius: 8px; padding: 12px; }
+    #drop.over { border-color: var(--ok); }
+    textarea { width: 100%; min-height: 140px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+      background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line);
+      background: var(--panel); color: var(--fg); cursor: pointer; }
+    button.primary { background: var(--fg); color: var(--bg); }
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; font-weight: 600; }
+    .badge.ok { background: var(--ok); color: #fff; }
+    .badge.bad { background: var(--bad); color: #fff; }
+    .counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .counter { border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-align: center; }
+    .counter b { display: block; font-size: 24px; }
+    .green { color: var(--green); } .amber { color: var(--amber); } .red { color: var(--red); }
+    .not_assessable { color: var(--na); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+    .memo { white-space: pre-wrap; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+    dt { color: var(--muted); }
+    .hidden { display: none; }
+    .warn { color: var(--bad); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Product 05 EUDR Receipt Inspector</h1>
+    <p class="muted">Checks a Product 05 audit receipt without sending it anywhere. The page recomputes
+      <span class="mono">receipt_sha256</span> in your browser with Web Crypto over the same canonical JSON
+      as <span class="mono">spine.surface.p05_receipt</span> (sorted keys, no spaces, numbers exactly as
+      written). An evidence pack for human review: no level here says a plot is compliant or legal.</p>
+  </header>
+  <main>
+    <section class="panel" id="drop" aria-label="Receipt input">
+      <label for="input"><b>Paste a receipt</b> or drop a .json file here</label>
+      <textarea id="input" spellcheck="false" placeholder='{"schema_version":"p05-audit-receipt/1.0", ...}'></textarea>
+      <div class="row">
+        <button class="primary" id="verify">Verify receipt</button>
+        <button id="sample">Load bundled 7-plot synthetic CI/GH sample</button>
+        <input type="file" id="file" accept=".json,application/json" aria-label="Choose a receipt file">
+      </div>
+    </section>
+
+    <section id="result" class="hidden" aria-live="polite">
+      <h2>Integrity</h2>
+      <div class="row"><span id="badge" class="badge"></span><span id="release" class="muted"></span></div>
+      <dl class="panel" style="margin-top:8px">
+        <dt>Claimed</dt><dd class="mono" id="claimed"></dd>
+        <dt>Recomputed</dt><dd class="mono" id="computed"></dd>
+        <dt>Config hash</dt><dd class="mono" id="config"></dd>
+        <dt>Calibration</dt><dd id="calibration"></dd>
+        <dt>Data mode</dt><dd id="mode"></dd>
+        <dt>Generated</dt><dd id="generated"></dd>
+      </dl>
+
+      <h2>Triage summary</h2>
+      <div class="counters">
+        <div class="counter green"><b id="n-green">0</b>Green</div>
+        <div class="counter amber"><b id="n-amber">0</b>Amber</div>
+        <div class="counter red"><b id="n-red">0</b>Red</div>
+        <div class="counter not_assessable"><b id="n-na">0</b>Not assessable</div>
+      </div>
+      <p id="count-warning" class="warn hidden"></p>
+
+      <h2>Per-plot evidence</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Plot</th><th>Level</th><th>Reasons</th><th>Forest 2020</th><th>Hansen loss ha</th>
+            <th>AEF delta p95</th><th>Grounding</th></tr></thead>
+          <tbody id="plots"></tbody>
+        </table>
+      </div>
+
+      <h2>Grounded memos</h2>
+      <div id="memos"></div>
+
+      <h2>Dataset disclaimers</h2>
+      <ul id="disclaimers"></ul>
+      <h2>Provenance</h2>
+      <ul id="provenance"></ul>
+    </section>
+    <p id="error" class="warn hidden" role="alert"></p>
+  </main>
+
+  <script type="application/json" id="bundled-sample">{"application_dates":{"micro_small_enterprises_established_by_2024_12_31":"2027-06-30","operators_traders_downstream":"2026-12-30","source":"Art. 38(2) and 38(3) of Regulation (EU) 2023/1115 as replaced by Regulation (EU) 2025/2650","timber_regulation_annex_products_all_sizes":"2026-12-30"},"calibration_status":"UNCONFIRMED_SYNTHETIC","commodity":"cocoa","config_hash":"c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b","constants_sha256":"6a78fc3f7ae365aaca16c90ccef4a0505381035b718d49b30dcbaa5822a70825","cut_off_date":"2020-12-31","data_mode":"synthetic","disclaimers":["Evidence pack for human review only. It is not a verdict under Regulation (EU) 2023/1115 and does not replace the operator's due diligence statement.","Triage levels green, amber, red and not_assessable describe remote-sensing evidence, not the status of any plot, product or producer.","JRC Global Forest Cover 2020 is non-binding: the JRC states it does not determine whether an area was forest under the Regulation.","Copernicus Sentinel data are provided free, full and open, without any express or implied warranty.","Hansen Global Forest Change measures stand-replacing loss only; degradation is not measured.","The AlphaEarth cosine delta detects surface change only; harvest, fire and cloud also move it, so it can raise a plot to amber but never to red on its own.","Countries of production set rules this evidence cannot observe; checking them stays with the operator.","Synthetic inputs: these results check the pipeline, not real plots."],"generated_at_utc":"2026-12-07T00:00:00Z","launch_profile":{"in_profile":true,"name":"cocoa-CI-GH","producer_countries":["CI","GH"]},"plots":[{"memo":{"grounding":{"failures":[],"passed":true},"text":"Triage level for this cocoa plot: green. Reason: no Hansen loss in 2021-2025 and no AlphaEarth surface change above threshold. Computed geodesic area is 11.05 ha {f:computed_area_ha}. JRC GFC2020 gives a forest share of 0.700 {f:forest2020_frac} against a threshold of 0.1 {f:thr_forest2020_min_frac}. Hansen shows 0.00 ha {f:hansen_loss_ha_2021_2025} of stand-replacing loss in 2021-2025 against a red area of 0.5 ha {f:thr_hansen_loss_red_ha}. The AlphaEarth cosine delta between 2020 {f:aef_baseline_year} and 2025 {f:aef_compare_year} has a 95th percentile of 0.004 {f:aef_cos_delta_p95} against a detection threshold of 0.15 {f:thr_aef_cos_delta_amber_p95}."},"plot_id":"SYN-P05-CI-001","preflight":{"computed_area_ha":11.0496,"declared_area_ha":null,"errors":[],"geometry_type":"Polygon","index":0,"kind":"polygon","plot_id":"SYN-P05-CI-001","point_disc_radius_m":null,"producer_country":"CI","status":"passed","warnings":[]},"producer_hash":null,"triage":{"config_hash":"c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b","facts":{"f:aef_baseline_year":2020.0,"f:aef_compare_year":2025.0,"f:aef_cos_delta_p95":0.003569,"f:aef_valid_pixels":397.0,"f:computed_area_ha":11.0496,"f:forest2020_frac":0.7,"f:hansen_loss_ha_2021_2025":0.0,"f:thr_aef_cos_delta_amber_p95":0.15,"f:thr_forest2020_min_frac":0.1,"f:thr_hansen_loss_red_ha":0.5,"f:thr_hansen_loss_review_ha":0.0},"reason_text":["no Hansen loss in 2021-2025 and no AlphaEarth surface change above threshold"],"reasons":["no_loss_no_change"],"status":"green"}},{"memo":{"grounding":{"failures":[],"passed":true},"text":"Triage level for this cocoa plot: red. Reason: JRC forest at 2020, Hansen loss 2021-2025 at or above the red area and an AlphaEarth surface change all point the same way. Computed geodesic area is 9.63 ha {f:computed_area_ha}. JRC GFC2020 gives a forest share of 0.820 {f:forest2020_frac} against a threshold of 0.1 {f:thr_forest2020_min_frac}. Hansen shows 1.38 ha {f:hansen_loss_ha_2021_2025} of stand-replacing loss in 2021-2025 against a red area of 0.5 ha {f:thr_hansen_loss_red_ha}. The AlphaEarth cosine delta between 2020 {f:aef_baseline_year} and 2025 {f:aef_compare_year} has a 95th percentile of 0.403 {f:aef_cos_delta_p95} against a detection threshold of 0.15 {f:thr_aef_cos_delta_amber_p95}."},"plot_id":"SYN-P05-CI-002","preflight":{"computed_area_ha":9.6252,"declared_area_ha":null,"errors":[],"geometry_type":"Polygon","index":1,"kind":"polygon","plot_id":"SYN-P05-CI-002","point_disc_radius_m":null,"producer_country":"CI","status":"passed","warnings":[]},"producer_hash":null,"triage":{"config_hash":"c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b","facts":{"f:aef_baseline_year":2020.0,"f:aef_compare_year":2025.0,"f:aef_cos_delta_p95":0.403053,"f:aef_valid_pixels":397.0,"f:computed_area_ha":9.6252,"f:forest2020_frac":0.82,"f:hansen_loss_ha_2021_2025":1.3842,"f:thr_aef_cos_delta_amber_p95":0.15,"f:thr_forest2020_min_frac":0.1,"f:thr_hansen_loss_red_ha":0.5,"f:thr_hansen_loss_review_ha":0.0},"reason_text":["JRC forest at 2020, Hansen loss 2021-2025 at or above the red area and an AlphaEarth surface change all point the same way"],"reasons":["forest_and_loss_layers_agree"],"status":"red"}},{"memo":{"grounding":{"failures":[],"passed":true},"text":"Triage level for this cocoa plot: amber. Reason: AlphaEarth shows a surface change above threshold with no Hansen loss (detection only: harvest, fire or cloud can also cause it). The point is evaluated as a disc of radius 89.21 m {f:point_disc_radius_m} for a declared 2.5 ha {f:declared_area_ha}. JRC GFC2020 gives a forest share of 0.400 {f:forest2020_frac} against a threshold of 0.1 {f:thr_forest2020_min_frac}. Hansen shows 0.00 ha {f:hansen_loss_ha_2021_2025} of stand-replacing loss in 2021-2025 against a red area of 0.5 ha {f:thr_hansen_loss_red_ha}. The AlphaEarth cosine delta between 2020 {f:aef_baseline_year} and 2025 {f:aef_compare_year} has a 95th percentile of 0.469 {f:aef_cos_delta_p95} against a detection threshold of 0.15 {f:thr_aef_cos_delta_amber_p95}."},"plot_id":"SYN-P05-GH-003","preflight":{"computed_area_ha":null,"declared_area_ha":2.5,"errors":[],"geometry_type":"Point","index":2,"kind":"point","plot_id":"SYN-P05-GH-003","point_disc_radius_m":89.21,"producer_country":"GH","status":"passed","warnings":[]},"producer_hash":null,"triage":{"config_hash":"c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b","facts":{"f:aef_baseline_year":2020.0,"f:aef_compare_year":2025.0,"f:aef_cos_delta_p95":0.469128,"f:aef_valid_pixels":397.0,"f:declared_area_ha":2.5,"f:forest2020_frac":0.4,"f:hansen_loss_ha_2021_2025":0.0,"f:point_disc_radius_m":89.21,"f:thr_aef_cos_delta_amber_p95":0.15,"f:thr_forest2020_min_frac":0.1,"f:thr_hansen_loss_red_ha":0.5,"f:thr_hansen_loss_review_ha":0.0},"reason_text":["AlphaEarth shows a surface change above threshold with no Hansen loss (detection only: harvest, fire or cloud can also cause it)"],"reasons":["surface_change_only"],"status":"amber"}},{"memo":{"grounding":{"failures":[],"passed":true},"text":"Triage level for this cocoa plot: amber. Reason: Hansen shows loss at or above the red area but AlphaEarth shows no surface change above threshold; layers disagree. Computed geodesic area is 7.67 ha {f:computed_area_ha}. JRC GFC2020 gives a forest share of 0.750 {f:forest2020_frac} against a threshold of 0.1 {f:thr_forest2020_min_frac}. Hansen shows 0.92 ha {f:hansen_loss_ha_2021_2025} of stand-replacing loss in 2021-2025 against a red area of 0.5 ha {f:thr_hansen_loss_red_ha}. The AlphaEarth cosine delta between 2020 {f:aef_baseline_year} and 2025 {f:aef_compare_year} has a 95th percentile of 0.004 {f:aef_cos_delta_p95} against a detection threshold of 0.15 {f:thr_aef_cos_delta_amber_p95}."},"plot_id":"SYN-P05-GH-004","preflight":{"computed_area_ha":7.6749,"declared_area_ha":null,"errors":[],"geometry_type":"Polygon","index":3,"kind":"polygon","plot_id":"SYN-P05-GH-004","point_disc_radius_m":null,"producer_country":"GH","status":"passed","warnings":[]},"producer_hash":null,"triage":{"config_hash":"c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b","facts":{"f:aef_baseline_year":2020.0,"f:aef_compare_year":2025.0,"f:aef_cos_delta_p95":0.003595,"f:aef_valid_pixels":397.0,"f:computed_area_ha":7.6749,"f:forest2020_frac":0.75,"f:hansen_loss_ha_2021_2025":0.9228,"f:thr_aef_cos_delta_amber_p95":0.15,"f:thr_forest2020_min_frac":0.1,"f:thr_hansen_loss_red_ha":0.5,"f:thr_hansen_loss_review_ha":0.0},"reason_text":["Hansen shows loss at or above the red area but AlphaEarth shows no surface change above threshold; layers disagree"],"reasons":["loss_without_surface_change"],"status":"amber"}},{"memo":{"grounding":{"failures":[],"passed":true},"text":"Triage level for this cocoa plot: amber. Reason: Hansen shows loss in 2021-2025 where JRC saw no forest in 2020; layers disagree. Computed geodesic area is 5.94 ha {f:computed_area_ha}. JRC GFC2020 gives a forest share of 0.020 {f:forest2020_frac} against a threshold of 0.1 {f:thr_forest2020_min_frac}. Hansen shows 0.31 ha {f:hansen_loss_ha_2021_2025} of stand-replacing loss in 2021-2025 against a red area of 0.5 ha {f:thr_hansen_loss_red_ha}. The AlphaEarth cosine delta between 2020 {f:aef_baseline_year} and 2025 {f:aef_compare_year} has a 95th percentile of 0.012 {f:aef_cos_delta_p95} against a detection threshold of 0.15 {f:thr_aef_cos_delta_amber_p95}."},"plot_id":"SYN-P05-CI-005","preflight":{"computed_area_ha":5.9419,"declared_area_ha":null,"errors":[],"geometry_type":"Polygon","index":4,"kind":"polygon","plot_id":"SYN-P05-CI-005","point_disc_radius_m":null,"producer_country":"CI","status":"passed","warnings":[]},"producer_hash":null,"triage":{"config_hash":"c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b","facts":{"f:aef_baseline_year":2020.0,"f:aef_compare_year":2025.0,"f:aef_cos_delta_p95":0.01195,"f:aef_valid_pixels":397.0,"f:computed_area_ha":5.9419,"f:forest2020_frac":0.02,"f:hansen_loss_ha_2021_2025":0.3076,"f:thr_aef_cos_delta_amber_p95":0.15,"f:thr_forest2020_min_frac":0.1,"f:thr_hansen_loss_red_ha":0.5,"f:thr_hansen_loss_review_ha":0.0},"reason_text":["Hansen shows loss in 2021-2025 where JRC saw no forest in 2020; layers disagree"],"reasons":["loss_where_no_forest_2020"],"status":"amber"}},{"memo":{"grounding":{"failures":[],"passed":true},"text":"Triage level for this cocoa plot: not_assessable. Reason: postal address only (Art. 4a(5)); no geometry, no remote check possible."},"plot_id":"SYN-P05-GH-006","preflight":{"computed_area_ha":null,"declared_area_ha":null,"errors":[],"geometry_type":null,"index":5,"kind":"address_only","plot_id":"SYN-P05-GH-006","point_disc_radius_m":null,"producer_country":"GH","status":"passed","warnings":["feature[5]: postal address only (Art. 4a(5)); no geometry, no remote check possible"]},"producer_hash":null,"triage":{"config_hash":"c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b","facts":{"f:aef_baseline_year":2020.0,"f:aef_compare_year":2025.0,"f:thr_aef_cos_delta_amber_p95":0.15,"f:thr_forest2020_min_frac":0.1,"f:thr_hansen_loss_red_ha":0.5,"f:thr_hansen_loss_review_ha":0.0},"reason_text":["postal address only (Art. 4a(5)); no geometry, no remote check possible"],"reasons":["no_geometry_address_only"],"status":"not_assessable"}},{"memo":{"grounding":{"failures":[],"passed":true},"text":"Triage level for this cocoa plot: not_assessable. Reason: a layer had no valid pixel inside the plot."},"plot_id":"SYN-P05-CI-007","preflight":{"computed_area_ha":4.911,"declared_area_ha":null,"errors":[],"geometry_type":"Polygon","index":6,"kind":"polygon","plot_id":"SYN-P05-CI-007","point_disc_radius_m":null,"producer_country":"CI","status":"passed","warnings":[]},"producer_hash":null,"triage":{"config_hash":"c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b","facts":{"f:aef_baseline_year":2020.0,"f:aef_compare_year":2025.0,"f:computed_area_ha":4.911,"f:thr_aef_cos_delta_amber_p95":0.15,"f:thr_forest2020_min_frac":0.1,"f:thr_hansen_loss_red_ha":0.5,"f:thr_hansen_loss_review_ha":0.0},"reason_text":["a layer had no valid pixel inside the plot"],"reasons":["layer_missing"],"status":"not_assessable"}}],"provenance":[{"attribution":"Bourgoin et al. (2025), JRC Global Forest Cover 2020, V3","dataset":"JRC Global Forest Cover 2020 (GFC2020)","note":"non-binding; V4 exists on Earth Engine and swaps in through the config","role":"forest baseline at the 2020 cut-off (forest2020_frac)","terms":"free of charge, without restriction of use; attribution requested","version":"V3"},{"attribution":"Hansen et al. 2013, Science 342:850-853, doi:10.1126/science.1244693","dataset":"Hansen Global Forest Change","loss_years":[2021,2022,2023,2024,2025],"role":"stand-replacing loss after the cut-off (hansen_loss_ha_2021_2025)","terms":"CC-BY-4.0","version":"v1.13"},{"attribution":"The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind.","dataset":"AlphaEarth Foundations Satellite Embedding","kernel":"spine.compute.embedding_delta 0.1.0 (G-204 kernel)","role":"surface-change detection only (aef_cos_delta_p95), amber ceiling","terms":"CC-BY-4.0","version":"v1","years":[2020,2025]},{"attribution":"Contains modified Copernicus Sentinel data 2025","dataset":"Copernicus Sentinel-2","role":"true-colour and NDVI chips for the human reviewer (not produced in this version)","terms":"Copernicus Sentinel data licence rev. 1: free, full and open, no warranty","version":"L2A"}],"receipt_sha256":"ca3f7a82a2eb3f3f8a8a3a87bb512d33c3731d4832faa632590d89749b978c12","release_status":"RELEASED","schema_version":"p05-audit-receipt/1.0","submission":{"file_errors":[],"file_warnings":[],"input_sha256":"73af1da3dec946ee009b804da54f09b52953017053c6538b2f979257f770e7ce","plot_count":7,"size_bytes":3832},"summary":{"amber":3,"green":1,"not_assessable":2,"red":1},"thresholds":{"aef_cos_delta_amber_p95":0.15,"forest2020_min_frac":0.1,"hansen_loss_red_ha":0.5,"hansen_loss_review_ha":0.0}}</script>
+
+  <script>
+/* BEGIN core: canonical JSON and SHA-256, shared with tests/test_p05_calibration_and_inspector.py */
+"use strict";
+// A JSON number kept exactly as written, so canonical output matches Python's json.dumps.
+class RawNumber { constructor(raw) { this.raw = raw; } }
+
+function parseRaw(text) {
+  let i = 0;
+  const ws = () => { while (i < text.length && " \t\n\r".includes(text[i])) i++; };
+  const fail = (msg) => { throw new SyntaxError(msg + " at position " + i); };
+  function value() {
+    ws();
+    const c = text[i];
+    if (c === "{") {
+      i++; const obj = Object.create(null); ws();
+      if (text[i] === "}") { i++; return obj; }
+      for (;;) {
+        ws(); if (text[i] !== '"') fail("expected a key");
+        const k = str(); ws(); if (text[i] !== ":") fail("expected ':'"); i++;
+        if (Object.prototype.hasOwnProperty.call(obj, k)) fail("duplicate key " + JSON.stringify(k));
+        obj[k] = value(); ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "}") { i++; return obj; }
+        fail("expected ',' or '}'");
+      }
+    }
+    if (c === "[") {
+      i++; const arr = []; ws();
+      if (text[i] === "]") { i++; return arr; }
+      for (;;) {
+        arr.push(value()); ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "]") { i++; return arr; }
+        fail("expected ',' or ']'");
+      }
+    }
+    if (c === '"') return str();
+    const m = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(i, i + 64));
+    if (m) { i += m[0].length; return new RawNumber(m[0]); }
+    for (const [lit, v] of [["true", true], ["false", false], ["null", null]]) {
+      if (text.startsWith(lit, i)) { i += lit.length; return v; }
+    }
+    return fail("unexpected token");
+  }
+  function str() {
+    const start = i; i++;
+    while (i < text.length && text[i] !== '"') { if (text[i] === "\\") i++; i++; }
+    if (i >= text.length) fail("unterminated string");
+    i++;
+    return JSON.parse(text.slice(start, i));
+  }
+  const v = value(); ws();
+  if (i !== text.length) fail("trailing characters");
+  return v;
+}
+
+// Python: json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+function canonical(v) {
+  if (v === null) return "null";
+  if (v === true) return "true";
+  if (v === false) return "false";
+  if (v instanceof RawNumber) return v.raw;
+  if (typeof v === "string") return JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+  const keys = Object.keys(v).sort();
+  return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
+}
+
+async function sha256Hex(text) {
+  const subtle = globalThis.crypto && globalThis.crypto.subtle;
+  if (!subtle) throw new Error("Web Crypto is not available in this browser context");
+  const buf = await subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// The hash covers every top-level field except receipt_sha256 itself.
+async function verifyReceipt(text) {
+  const tree = parseRaw(text.trim());
+  if (tree === null || typeof tree !== "object" || Array.isArray(tree)) throw new Error("not a receipt object");
+  const claimed = typeof tree.receipt_sha256 === "string" ? tree.receipt_sha256 : null;
+  const body = Object.create(null);
+  for (const k of Object.keys(tree)) if (k !== "receipt_sha256") body[k] = tree[k];
+  const computed = await sha256Hex(canonical(body));
+  return { verified: claimed !== null && claimed === computed, claimed, computed, receipt: JSON.parse(text) };
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = { parseRaw, canonical, sha256Hex, verifyReceipt };
+/* END core */
+
+(function () {
+  if (typeof document === "undefined") return;
+  const $ = (id) => document.getElementById(id);
+  const LEVELS = ["green", "amber", "red", "not_assessable"];
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+  const fmt = (v) => (v === undefined || v === null ? "n/a" : String(v));
+
+  function showError(msg) { $("error").textContent = msg; $("error").classList.remove("hidden"); $("result").classList.add("hidden"); }
+
+  function render(res) {
+    $("error").classList.add("hidden");
+    const r = res.receipt;
+    const badge = $("badge");
+    badge.textContent = res.verified ? "Integrity Verified" : "Tampered";
+    badge.className = "badge " + (res.verified ? "ok" : "bad");
+    $("release").textContent = "Release status: " + fmt(r.release_status) + " · schema " + fmt(r.schema_version);
+    $("claimed").textContent = fmt(res.claimed);
+    $("computed").textContent = res.computed;
+    $("config").textContent = fmt(r.config_hash);
+    $("calibration").textContent = fmt(r.calibration_status);
+    $("mode").textContent = fmt(r.data_mode);
+    $("generated").textContent = fmt(r.generated_at_utc);
+
+    const plots = Array.isArray(r.plots) ? r.plots : [];
+    const counted = { green: 0, amber: 0, red: 0, not_assessable: 0 };
+    for (const p of plots) { const s = p && p.triage && p.triage.status; if (s in counted) counted[s]++; }
+    $("n-green").textContent = counted.green; $("n-amber").textContent = counted.amber;
+    $("n-red").textContent = counted.red; $("n-na").textContent = counted.not_assessable;
+    const summary = r.summary || {};
+    const mismatch = LEVELS.filter((l) => summary[l] !== counted[l]);
+    $("count-warning").textContent = mismatch.length ? "The receipt's summary does not match its plots for: " + mismatch.join(", ") : "";
+    $("count-warning").classList.toggle("hidden", !mismatch.length);
+
+    const tbody = $("plots"); tbody.replaceChildren();
+    const memos = $("memos"); memos.replaceChildren();
+    for (const p of plots) {
+      const t = p.triage || {}; const f = t.facts || {}; const g = (p.memo && p.memo.grounding) || {};
+      const tr = document.createElement("tr");
+      tr.append(el("td", fmt(p.plot_id), "mono"), el("td", fmt(t.status), t.status),
+        el("td", (t.reasons || []).join(", ")), el("td", fmt(f["f:forest2020_frac"])),
+        el("td", fmt(f["f:hansen_loss_ha_2021_2025"])), el("td", fmt(f["f:aef_cos_delta_p95"])),
+        el("td", g.passed ? "passed" : "blocked: " + (g.failures || []).join("; ")));
+      tbody.append(tr);
+      const box = el("div", undefined, "panel"); box.style.marginBottom = "8px";
+      box.append(el("div", fmt(p.plot_id), "mono"), el("p", p.memo && p.memo.text ? p.memo.text : "Memo withheld: grounding failed.", "memo"));
+      memos.append(box);
+    }
+    const dl = $("disclaimers"); dl.replaceChildren();
+    for (const d of r.disclaimers || []) dl.append(el("li", d));
+    const pv = $("provenance"); pv.replaceChildren();
+    for (const p of r.provenance || []) pv.append(el("li", fmt(p.dataset) + " " + fmt(p.version) + " · " + fmt(p.terms) + " · " + fmt(p.attribution)));
+    $("result").classList.remove("hidden");
+  }
+
+  async function check(text) {
+    try { render(await verifyReceipt(text)); } catch (e) { showError("Could not read the receipt: " + e.message); }
+  }
+
+  $("verify").addEventListener("click", () => check($("input").value));
+  $("sample").addEventListener("click", () => { $("input").value = $("bundled-sample").textContent.trim(); check($("input").value); });
+  const readFile = (file) => file.text().then((t) => { $("input").value = t; check(t); });
+  $("file").addEventListener("change", (e) => { if (e.target.files[0]) readFile(e.target.files[0]); });
+  const drop = $("drop");
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); });
+})();
+  </script>
+</body>
+</html>
