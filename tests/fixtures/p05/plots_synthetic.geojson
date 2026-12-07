@@ -1,0 +1,205 @@
+{
+  "features": [
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -5.512,
+              6.801
+            ],
+            [
+              -5.509,
+              6.801
+            ],
+            [
+              -5.509,
+              6.804
+            ],
+            [
+              -5.512,
+              6.804
+            ],
+            [
+              -5.512,
+              6.801
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "properties": {
+        "PlotId": "SYN-P05-CI-001",
+        "ProducerCountry": "CI",
+        "ProductionPlace": "SYNTHETIC"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -5.498,
+              6.812
+            ],
+            [
+              -5.4952,
+              6.812
+            ],
+            [
+              -5.4952,
+              6.8148
+            ],
+            [
+              -5.498,
+              6.8148
+            ],
+            [
+              -5.498,
+              6.812
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "properties": {
+        "PlotId": "SYN-P05-CI-002",
+        "ProducerCountry": "CI",
+        "ProductionPlace": "SYNTHETIC"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          -1.623,
+          6.684
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "Area": 2.5,
+        "PlotId": "SYN-P05-GH-003",
+        "ProducerCountry": "GH"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -1.641,
+              6.702
+            ],
+            [
+              -1.6385,
+              6.702
+            ],
+            [
+              -1.6385,
+              6.7045
+            ],
+            [
+              -1.641,
+              6.7045
+            ],
+            [
+              -1.641,
+              6.702
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "properties": {
+        "PlotId": "SYN-P05-GH-004",
+        "ProducerCountry": "GH",
+        "ProductionPlace": "SYNTHETIC"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -5.531,
+              6.825
+            ],
+            [
+              -5.5288,
+              6.825
+            ],
+            [
+              -5.5288,
+              6.8272
+            ],
+            [
+              -5.531,
+              6.8272
+            ],
+            [
+              -5.531,
+              6.825
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "properties": {
+        "PlotId": "SYN-P05-CI-005",
+        "ProducerCountry": "CI",
+        "ProductionPlace": "SYNTHETIC"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": null,
+      "properties": {
+        "OperatorCategory": "micro_small_primary",
+        "PlotId": "SYN-P05-GH-006",
+        "PostalAddress": "SYNTHETIC POSTAL ADDRESS",
+        "ProducerCountry": "GH"
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -5.545,
+              6.79
+            ],
+            [
+              -5.543,
+              6.79
+            ],
+            [
+              -5.543,
+              6.792
+            ],
+            [
+              -5.545,
+              6.792
+            ],
+            [
+              -5.545,
+              6.79
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "properties": {
+        "PlotId": "SYN-P05-CI-007",
+        "ProducerCountry": "CI",
+        "ProductionPlace": "SYNTHETIC"
+      },
+      "type": "Feature"
+    }
+  ],
+  "type": "FeatureCollection"
+}

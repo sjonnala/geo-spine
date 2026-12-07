@@ -1,0 +1,36 @@
+{
+  "data_mode": "synthetic",
+  "plots": {
+    "SYN-P05-CI-001": {
+      "aef_cos_delta_p95": 0.003569,
+      "aef_valid_pixels": 397,
+      "forest2020_frac": 0.7,
+      "hansen_loss_ha_2021_2025": 0.0
+    },
+    "SYN-P05-CI-002": {
+      "aef_cos_delta_p95": 0.403053,
+      "aef_valid_pixels": 397,
+      "forest2020_frac": 0.82,
+      "hansen_loss_ha_2021_2025": 1.3842
+    },
+    "SYN-P05-CI-005": {
+      "aef_cos_delta_p95": 0.01195,
+      "aef_valid_pixels": 397,
+      "forest2020_frac": 0.02,
+      "hansen_loss_ha_2021_2025": 0.3076
+    },
+    "SYN-P05-GH-003": {
+      "aef_cos_delta_p95": 0.469128,
+      "aef_valid_pixels": 397,
+      "forest2020_frac": 0.4,
+      "hansen_loss_ha_2021_2025": 0.0
+    },
+    "SYN-P05-GH-004": {
+      "aef_cos_delta_p95": 0.003595,
+      "aef_valid_pixels": 397,
+      "forest2020_frac": 0.75,
+      "hansen_loss_ha_2021_2025": 0.9228
+    }
+  },
+  "seed": 20261207
+}

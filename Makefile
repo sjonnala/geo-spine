@@ -1,9 +1,9 @@
 PY ?= python3
 
 .PHONY: ci test lint typecheck boundaries license-guard verify-memos catalog web fixtures fixtures-p02 fixtures-p03 \
-	tiles valhalla-up
+	fixtures-p05 p05-receipt tiles valhalla-up
 
-ci: lint typecheck boundaries catalog license-guard verify-memos web test
+ci: lint typecheck boundaries catalog license-guard verify-memos p05-receipt web test
 
 test:
 	$(PY) -m pytest -q
@@ -40,6 +40,12 @@ verify-memos:
 	$(PY) -m spine.decision.grounding_verifier tests/fixtures/memos/p03_camp_dixie_memo.md \
 		tests/fixtures/memos/p03_camp_dixie_features.json
 
+# Product 05: the CLI must release a receipt for the synthetic plots (exit 0 = grounded and released).
+p05-receipt:
+	$(PY) -m spine.surface.p05_cli tests/fixtures/p05/plots_synthetic.geojson --commodity cocoa \
+		--layers tests/fixtures/p05/layers_synthetic.json --config data/config/p05_triage_config.json \
+		--generated-at 2026-12-07T00:00:00Z --out /dev/null
+
 # Static viewer: the JavaScript must parse (no build step, no bundler).
 web:
 	node --check web/p01-access-gap/app.js
@@ -57,6 +63,10 @@ fixtures-p02:
 # Regenerate the synthetic Camp + Dixie fixtures for Product 03 (numpy only; CI checks they match).
 fixtures-p03:
 	PYTHONPATH=src $(PY) tools/fixtures/make_camp_dixie_fixtures.py
+
+# Regenerate the synthetic Product 05 plots, layer summaries and triage config (numpy only).
+fixtures-p05:
+	PYTHONPATH=src $(PY) tools/fixtures/make_p05_fixtures.py
 
 # Product 01 PMTiles from the fixture export (needs tippecanoe; not part of `make ci`).
 tiles:

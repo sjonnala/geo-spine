@@ -1,0 +1,36 @@
+{
+  "aef_cos_delta_amber_p95": 0.15,
+  "calibration_status": "UNCONFIRMED_SYNTHETIC",
+  "config_hash": "c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b",
+  "forest2020_min_frac": 0.1,
+  "hansen_loss_red_ha": 0.5,
+  "hansen_loss_review_ha": 0.0,
+  "launch_profile": {
+    "commodities": [
+      "cocoa"
+    ],
+    "name": "cocoa-CI-GH",
+    "producer_countries": [
+      "CI",
+      "GH"
+    ]
+  },
+  "layers": {
+    "aef_baseline_year": 2020,
+    "aef_compare_year": 2025,
+    "aef_version": "v1",
+    "hansen_gfc_version": "v1.13",
+    "hansen_loss_years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "jrc_gfc2020_citation": "Bourgoin et al. (2025), JRC Global Forest Cover 2020, V3",
+    "jrc_gfc2020_version": "V3",
+    "sentinel2_product": "L2A"
+  },
+  "red_requires_delta_agreement": true,
+  "schema": "p05-triage-config/1.0"
+}

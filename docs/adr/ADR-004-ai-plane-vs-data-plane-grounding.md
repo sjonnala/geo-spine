@@ -27,3 +27,11 @@ only from its result.
 ## Product 01 use
 `spine.surface.p01_memo` renders the Santa Clara memo from a deterministic template (no LLM yet) and runs the
 verifier; the fixture memo and its rows are in `tests/fixtures/memos/` and checked by `make verify-memos`.
+
+## Product 05 use (G-402)
+Product 05 memos are checked by `spine.decision.p05_grounding.ground_memo`, the G-401 section 4 variant of
+this contract. It keeps the deterministic, fail-closed rule and changes three things found weak in G-103 and
+G-302: a number must match a fact cited with `{f:id}` **in the same sentence** (not anywhere in the memo); it
+is compared at the precision written (`0.057` grounds `0.0566`) instead of a 0.5 % tolerance; and regulation
+numbers and dates come from a reviewed constants table matched on whole tokens, so `4 ha` never vouches for
+`14 ha`. Any failure withholds that memo and sets the receipt's `release_status` to `BLOCKED_GROUNDING`.
