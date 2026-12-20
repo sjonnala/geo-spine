@@ -70,7 +70,7 @@ def _plot(**kw: Any) -> PlotPreflight:
     return p
 
 
-# --- layer summaries through the G-204 kernel (board: "Kernel #3") -------------------------------------
+# --- layer summaries through Kernel #4, the G-204 kernel (board: "Kernel #3") ---------------------------
 
 
 def test_bridge_reuses_kernel_functions_without_duplicating_math() -> None:

@@ -1,0 +1,13 @@
+# SYNTHETIC Product 06 fixture catalog for CI. Regenerate with `make fixtures-p06`; do not hand-edit.
+releases:
+- release_id: fixture_p06_facilities_2026-12-07
+  source_id: fixture_p06_facility_registry
+  vintage: '2026-12-07'
+  url: fixture://tests/fixtures/p06/facilities_synthetic.json
+  sha256: 677fb5d4fc5b0b7ab4ff78db42f6eab26ec98452dc189e476926de65ccc0eccc
+  license_spdx: LicenseRef-fixture-synthetic
+  license_class: permissive
+  commercial_ok: true
+  retrieved_at: '2026-12-07T00:00:00+00:00'
+  status: pinned
+  notes: SYNTHETIC GHGRP-shaped facility catalog for Product 06 (no real facility).

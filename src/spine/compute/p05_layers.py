@@ -8,9 +8,9 @@ a point as its declared-area disc). Evaluation is at native pixel size; H3 only 
   year 20 is 2020, before the 31 Dec 2020 cut-off, and is excluded.
 - ``aef_cos_delta_p95``: 95th percentile over plot pixels of ``cosine_delta(AEF_2020, AEF_latest)``.
 
-Kernel naming: the board calls the G-204 embedding-delta kernel "Kernel #3". In this repo #3 is
-already ``wildfire_mitigation``, so the same code is ``spine.compute.embedding_delta`` ("Kernel #4"
-in its docstring, PR #4). This module imports its ``dequantize`` and ``cosine_delta`` and has no
+Kernel naming: the G-204 embedding-delta kernel the board calls "Kernel #3" is Kernel #4,
+``spine.compute.embedding_delta``, in this repo (#3 is ``wildfire_mitigation``; see the registry in
+``spine.compute``). This module imports its ``dequantize`` and ``cosine_delta`` and has no
 de-quantize or cosine arithmetic of its own: int8 is de-quantized before anything else, all 64
 bands are used together, raw int8 is never averaged.
 

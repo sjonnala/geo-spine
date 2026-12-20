@@ -1,0 +1,68 @@
+{
+  "_note": "SYNTHETIC plume observations with wind for Product 06 tests. Not real detections.",
+  "data_mode": "synthetic",
+  "plumes": [
+    {
+      "emission_rate_kg_hr": 410.0,
+      "lat": 31.85,
+      "lon": -102.3,
+      "observed_at_utc": "2026-12-01T17:30:00Z",
+      "plume_id": "SYN-P06-001",
+      "wind_from_deg": 270.0,
+      "wind_speed_m_s": 5.2
+    },
+    {
+      "emission_rate_kg_hr": 655.0,
+      "lat": 31.9,
+      "lon": -102.2,
+      "observed_at_utc": "2026-12-01T17:30:00Z",
+      "plume_id": "SYN-P06-002",
+      "wind_from_deg": 180.0,
+      "wind_speed_m_s": 4.1
+    },
+    {
+      "emission_rate_kg_hr": 220.0,
+      "lat": 31.95,
+      "lon": -102.05,
+      "observed_at_utc": "2026-12-01T17:30:00Z",
+      "plume_id": "SYN-P06-003",
+      "wind_from_deg": 90.0,
+      "wind_speed_m_s": 6.3
+    },
+    {
+      "emission_rate_kg_hr": 120.0,
+      "lat": 31.851,
+      "lon": -102.297,
+      "observed_at_utc": "2026-12-01T17:30:00Z",
+      "plume_id": "SYN-P06-004",
+      "wind_from_deg": 270.0,
+      "wind_speed_m_s": 0.8
+    },
+    {
+      "emission_rate_kg_hr": 980.0,
+      "lat": 31.78,
+      "lon": -102.45,
+      "observed_at_utc": "2026-12-01T17:30:00Z",
+      "plume_id": "SYN-P06-005",
+      "wind_from_deg": 355.0,
+      "wind_speed_m_s": 3.4
+    },
+    {
+      "emission_rate_kg_hr": 1500.0,
+      "lat": 70.25,
+      "lon": -148.5,
+      "observed_at_utc": "2026-12-01T17:30:00Z",
+      "plume_id": "SYN-P06-006",
+      "wind_from_deg": 45.0,
+      "wind_speed_m_s": 7.5
+    },
+    {
+      "lat": 0.4,
+      "lon": 9.4,
+      "observed_at_utc": "2026-12-01T17:30:00Z",
+      "plume_id": "SYN-P06-007",
+      "wind_from_deg": 200.0,
+      "wind_speed_m_s": 2.9
+    }
+  ]
+}

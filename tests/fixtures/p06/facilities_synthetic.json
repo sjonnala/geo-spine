@@ -1,0 +1,88 @@
+{
+  "_note": "SYNTHETIC facility catalog for Product 06 tests. Describes no real facility.",
+  "facilities": [
+    {
+      "facility_id": "SYN-GHGRP-1000101",
+      "facility_name": "SYNTHETIC NATURAL GAS COMPRESSOR STATION",
+      "latitude": 31.850331,
+      "longitude": -102.322205,
+      "reported_t_co2e": 81250.0,
+      "reporting_year": 2025,
+      "sector": "natural_gas_compressor_station"
+    },
+    {
+      "facility_id": "SYN-GHGRP-1000202",
+      "facility_name": "SYNTHETIC NATURAL GAS PROCESSING",
+      "latitude": 31.882012,
+      "longitude": -102.202212,
+      "reported_t_co2e": 142300.0,
+      "reporting_year": 2025,
+      "sector": "natural_gas_processing"
+    },
+    {
+      "facility_id": "SYN-GHGRP-1000203",
+      "facility_name": "SYNTHETIC NATURAL GAS PROCESSING",
+      "latitude": 31.881562,
+      "longitude": -102.197733,
+      "reported_t_co2e": 98400.0,
+      "reporting_year": 2025,
+      "sector": "natural_gas_processing"
+    },
+    {
+      "facility_id": "SYN-GHGRP-1000304",
+      "facility_name": "SYNTHETIC LANDFILL",
+      "latitude": 31.95,
+      "longitude": -102.113522,
+      "reported_t_co2e": 55100.0,
+      "reporting_year": 2025,
+      "sector": "landfill"
+    },
+    {
+      "facility_id": "SYN-GHGRP-1000505",
+      "facility_name": "SYNTHETIC OIL PRODUCTION TANK BATTERY",
+      "latitude": 31.794415,
+      "longitude": -102.448526,
+      "reported_t_co2e": 31900.0,
+      "reporting_year": 2025,
+      "sector": "oil_production_tank_battery"
+    },
+    {
+      "facility_id": "SYN-GHGRP-1000506",
+      "facility_name": "SYNTHETIC NATURAL GAS COMPRESSOR STATION",
+      "latitude": 31.842889,
+      "longitude": -102.47969,
+      "reported_t_co2e": 67200.0,
+      "reporting_year": 2025,
+      "sector": "natural_gas_compressor_station"
+    },
+    {
+      "facility_id": "SYN-GHGRP-1000607",
+      "facility_name": "SYNTHETIC OIL AND GAS GATHERING",
+      "latitude": 70.268503,
+      "longitude": -148.441674,
+      "reported_t_co2e": 210500.0,
+      "reporting_year": 2025,
+      "sector": "oil_and_gas_gathering"
+    },
+    {
+      "facility_id": "SYN-GHGRP-1000708",
+      "facility_name": "SYNTHETIC LIQUEFIED NATURAL GAS TERMINAL",
+      "latitude": 0.365226,
+      "longitude": 9.390095,
+      "reported_t_co2e": 402000.0,
+      "reporting_year": 2025,
+      "sector": "liquefied_natural_gas_terminal"
+    },
+    {
+      "facility_id": "SYN-GHGRP-1000909",
+      "facility_name": "SYNTHETIC COAL MINE VENT",
+      "latitude": 31.925495,
+      "longitude": -102.189143,
+      "reported_t_co2e": 175000.0,
+      "reporting_year": 2025,
+      "sector": "coal_mine_vent"
+    }
+  ],
+  "release_id": "fixture_p06_facilities_2026-12-07",
+  "schema_model": "EPA GHGRP facility table fields (synthetic values)"
+}
