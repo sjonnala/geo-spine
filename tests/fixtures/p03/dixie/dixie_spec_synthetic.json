@@ -1,0 +1,132 @@
+{
+  "_fixture_note": "SYNTHETIC fixture for CI. Not real CAL FIRE DINS or AlphaEarth data; no real structure, address or person.",
+  "fire": "dixie",
+  "seed": 2021,
+  "base_cell": 21,
+  "blocks": 90,
+  "records": {
+    "destroyed": 1329,
+    "no_damage": 2426,
+    "partial": 70,
+    "inaccessible": 16
+  },
+  "newer_code_share": 0.2,
+  "intensity_mean": -0.2,
+  "aef_years": [
+    2020,
+    2022
+  ],
+  "structure_category_shares": [
+    [
+      "Single Residence",
+      0.76
+    ],
+    [
+      "Multiple Residence",
+      0.06
+    ],
+    [
+      "Mixed Commercial/Residential",
+      0.03
+    ],
+    [
+      "Nonresidential Commercial",
+      0.07
+    ],
+    [
+      "Other Minor Structure",
+      0.08
+    ]
+  ],
+  "attributes": {
+    "ROOFCONSTRUCTION": {
+      "present": "Asphalt",
+      "absent": "Wood",
+      "prevalence": 0.75,
+      "missing": 0.02
+    },
+    "EAVES": {
+      "present": "Enclosed",
+      "absent": "Unenclosed",
+      "prevalence": 0.35,
+      "missing": 0.08
+    },
+    "VENTSCREEN": {
+      "present": "Mesh Screen <= 1/8\"",
+      "absent": "Mesh Screen > 1/8\"",
+      "prevalence": 0.3,
+      "missing_destroyed": 0.35,
+      "missing_no_damage": 0.05
+    },
+    "WINDOWPANE": {
+      "present": "Multi Pane",
+      "absent": "Single Pane",
+      "prevalence": 0.6,
+      "missing": 0.03
+    },
+    "FENCEATTACHEDTOSTRUCTURE": {
+      "present": "Non Combustible",
+      "absent": "Combustible",
+      "prevalence_logit": 0.6,
+      "prevalence_intensity_slope": -1.5,
+      "missing": 0.03
+    },
+    "PROPANETANKDISTANCE": {
+      "present": ">30'",
+      "absent": "<30'",
+      "prevalence": 0.6,
+      "missing": 0.04
+    }
+  },
+  "loss_logit": {
+    "intensity": 1.5,
+    "slope_per_deg": 0.04,
+    "newer_code": -0.5,
+    "ROOFCONSTRUCTION": -0.8,
+    "EAVES": -0.6,
+    "VENTSCREEN": -0.6,
+    "WINDOWPANE": 0.0,
+    "FENCEATTACHEDTOSTRUCTURE": 0.0,
+    "PROPANETANKDISTANCE": 0.0
+  },
+  "embedding": {
+    "intensity_weight": 0.6,
+    "slope_weight": 0.3,
+    "noise": 0.5,
+    "post_noise": 0.2,
+    "burn_shift": {
+      "destroyed": 0.65,
+      "partial": 0.45,
+      "no_damage": 0.25,
+      "intensity": 0.12
+    }
+  },
+  "res8_child_weights": [
+    0.34,
+    0.22,
+    0.16,
+    0.11,
+    0.08,
+    0.05,
+    0.04
+  ],
+  "ndvi": {
+    "base": -0.15,
+    "intensity": -0.05,
+    "destroyed": -0.06,
+    "noise": 0.08
+  },
+  "year_built": {
+    "placeholder_1900": 0.12,
+    "blank": 0.02,
+    "pre_code_range": [
+      1940,
+      2007
+    ],
+    "newer_code_range": [
+      2008,
+      2017
+    ]
+  },
+  "address_mismatch": 0.08
+}
