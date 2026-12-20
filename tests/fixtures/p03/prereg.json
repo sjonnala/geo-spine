@@ -1,0 +1,46 @@
+{
+  "_fixture_note": "SYNTHETIC fixture for CI. Not real CAL FIRE DINS or AlphaEarth data; no real structure, address or person.",
+  "frozen_model_sha256": "58802a8a4df668eb8d592ebb1303b3cca0fab3905f596f24610a4e4ff1d68187",
+  "method_ver": "0.1.0",
+  "seed": 20261127,
+  "reps": 500,
+  "importance_reps": 200,
+  "metrics": [
+    "AUROC + res-7 block bootstrap CI",
+    "Brier",
+    "Brier skill vs the test fire's base rate",
+    "ECE (10 bins)",
+    "calibration-in-the-large",
+    "intercept recalibration",
+    "grouped permutation importance",
+    "Mantel-Haenszel risk difference by res-7 block x code era"
+  ],
+  "pass_rules": [
+    "Track A (ex-ante) claims usefulness only if out-of-fire Brier skill > 0 after intercept recalibration; with recalibration='diagnostic' that result is labelled diagnostic.",
+    "Track B (detection) claims 'embedding beats NDVI' only if the paired block-bootstrap CI of the AUROC difference excludes 0.",
+    "A mitigation is 'supported' only if its block x era stratified risk difference is protective with a CI excluding 0 in the training fire AND in the out-of-fire test, with no crude-vs-stratified confounding flag. Association, never causation.",
+    "A negative result reported honestly passes."
+  ],
+  "config": {
+    "aef_pin_policy": "generation_md5",
+    "recalibration": "diagnostic",
+    "preregistered_offset": null,
+    "publication": "res8_only",
+    "structure_scope": "residential",
+    "l2_grid": [
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "track_b_l2": 1.0,
+    "reps": 500,
+    "importance_reps": 200,
+    "seed": 20261127,
+    "k_min": 10,
+    "publication_res": 8,
+    "block_res": 7,
+    "min_informative_strata": 20,
+    "max_inaccessible_share": 0.05
+  }
+}
