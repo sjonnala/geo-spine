@@ -57,7 +57,8 @@ def quantize(v: npt.ArrayLike) -> npt.NDArray[np.int8]:
     """Inverse of ``dequantize`` (fixtures and tests; the published COGs are already int8)."""
     a = np.asarray(v, dtype=np.float64)
     q = np.sign(a) * np.sqrt(np.abs(a)) * QUANT_SCALE
-    return np.clip(np.rint(q), -127, 127).astype(np.int8)
+    out: npt.NDArray[np.int8] = np.clip(np.rint(q), -127, 127).astype(np.int8)
+    return out
 
 
 def pyramid(raw_pixels: npt.ArrayLike) -> F64:
