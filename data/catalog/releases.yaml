@@ -205,7 +205,9 @@ releases:
       gives santa-clara-buffer-261221.osm.pbf (101,636,319 bytes, sha256 eb7c2399016fbfa6aaf3f03a417e2c459f42416fad92e5af8fa79ea0dac115ee),
       then `osmium tags-filter w/highway r/restriction` gives santa-clara-roads-261221.osm.pbf
       (26,932,014 bytes, sha256 75086501b024b06da7bf68debecabc46eb64e17eaa3a0727cb05193d4d19b9b8),
-      the file Valhalla is built from. osmium version not recorded [U]. Valhalla 3.9.3 tile build
+      the file Valhalla is built from. osmium 1.19.1. Chain checked 2026-12-22: the Mac source
+      file's sha256 matches this row [V]; the roads file's sha256 was computed on receipt in the
+      sandbox. Valhalla 3.9.3 tile build
       in the cloud sandbox (amd64, 4 CPU): about 15 s, 150 MB of tiles; the 50,000-pair matrix
       requests peak near 12 GB RAM, so serve with fewer pairs per request on the 12 GB VM. Oracle Always Free Ampere A1 is now 2 OCPU / 12 GB (was 4/24) [V2]: serve prebuilt tiles
       there, rebuild only Bay Area-sized extracts.
