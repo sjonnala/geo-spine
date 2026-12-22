@@ -1,7 +1,7 @@
 PY ?= python3
 
 .PHONY: ci test lint typecheck boundaries license-guard verify-memos catalog web fixtures fixtures-p02 fixtures-p03 \
-	fixtures-p05 p05-receipt fixtures-p06 p06-receipt p05-calibration p05-inspector-sample tiles valhalla-up real-p01
+	fixtures-p05 p05-receipt fixtures-p06 p06-receipt p05-calibration p05-inspector-sample tiles valhalla-up real-p01 real-p01-routing real-p01-memo-tiles
 
 ci: lint typecheck boundaries catalog license-guard verify-memos p05-receipt p06-receipt p05-calibration web test
 
@@ -102,3 +102,13 @@ valhalla-up:
 # files (sha256-checked against data/catalog/releases.yaml); OUT must be outside the repository.
 real-p01:
 	PYTHONPATH=src $(PY) tools/real/build_p01_santa_clara.py --raw $(RAW) --out $(OUT)
+
+# REAL Product 01 drive-time matrix from a running Valhalla (Gate G1 step 4; not part of `make ci`).
+# TABLES = output of real-p01; OUT must be outside the repository.
+real-p01-routing:
+	PYTHONPATH=src $(PY) tools/real/record_p01_routing.py --tables $(TABLES) --out $(OUT) \
+		--url $(or $(VALHALLA_URL),http://localhost:8002) --note "$(NOTE)"
+
+# REAL Product 01 memo + PMTiles (Gate G1 step 5; not part of `make ci`). OUT outside the repository.
+real-p01-memo-tiles:
+	PYTHONPATH=src $(PY) tools/real/build_p01_memo_tiles.py --tables $(TABLES) --matrix $(MATRIX) --out $(OUT)

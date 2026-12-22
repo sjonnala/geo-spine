@@ -2,7 +2,9 @@
 newline-delimited GeoJSON that tippecanoe turns into PMTiles (ADR-003, G-103 section 1.5).
 
 Layer ``cells``: one res-8 hexagon per populated cell, with only the properties the spec lists.
-Layer ``centers``: child care **centers** at rooftop precision, with capacity only. Family child
+Layer ``centers``: child care **centers** placed at rooftop or street precision (street = geocoded
+onto the street centreline; drawn since 2026-12-22, Director call), with capacity only. Never
+ZIP-centroid or suppressed points. Family child
 care homes are never drawn as points (H&SC section 1596.86, G-101 Q5); no names or licensee fields.
 
 Rendered tiles are a Produced Work (G-101 Q4). The per-cell table itself blends OSM drive times
@@ -35,6 +37,7 @@ CELL_PROPERTIES = (
     "build_id",
 )
 CENTER_PROPERTIES = ("licensed_capacity",)
+DRAWN_PRECISIONS = frozenset({"rooftop", "street"})
 
 
 def _hexagon(cell: str) -> dict[str, Any]:
@@ -68,7 +71,7 @@ def cells_feature_collection(
 def centers_feature_collection(
     facilities: Iterable[tuple[str, str, int, float | None, float | None]],
 ) -> dict[str, Any]:
-    """``facilities``: (kind, location_precision, licensed_capacity, lat, lon). Keeps rooftop
+    """``facilities``: (kind, location_precision, licensed_capacity, lat, lon). Keeps rooftop and street
     child care centers only."""
     feats = [
         {
@@ -77,7 +80,10 @@ def centers_feature_collection(
             "geometry": {"type": "Point", "coordinates": [round(lon, 6), round(lat, 6)]},
         }
         for kind, precision, cap, lat, lon in facilities
-        if kind == "childcare_center" and precision == "rooftop" and lat is not None and lon is not None
+        if kind == "childcare_center"
+        and precision in DRAWN_PRECISIONS
+        and lat is not None
+        and lon is not None
     ]
     return {"type": "FeatureCollection", "attribution": ATTRIBUTION, "features": feats}
 

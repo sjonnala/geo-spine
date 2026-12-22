@@ -1,0 +1,192 @@
+{
+ "_note": "REAL Valhalla 3.9.3 recording, 2026-12-22, tiles built in the cloud sandbox from santa-clara-roads-261221.osm.pbf (roads + turn restrictions clipped from osm_geofabrik_ca_2026-12-21). Free-flow speeds. ODbL-1.0 derivative: (c) OpenStreetMap contributors.",
+ "endpoint": "sources_to_targets",
+ "request": {
+  "costing": "auto",
+  "sources": [
+   {
+    "lat": 37.3541,
+    "lon": -121.9552
+   },
+   {
+    "lat": 37.3382,
+    "lon": -121.8863
+   },
+   {
+    "lat": 37.4419,
+    "lon": -122.143
+   }
+  ],
+  "targets": [
+   {
+    "lat": 37.3541,
+    "lon": -121.9552
+   },
+   {
+    "lat": 37.3382,
+    "lon": -121.8863
+   },
+   {
+    "lat": 37.4419,
+    "lon": -122.143
+   }
+  ]
+ },
+ "response": {
+  "algorithm": "costmatrix",
+  "sources": [
+   {
+    "lat": 37.354034,
+    "lon": -121.955473
+   },
+   {
+    "lat": 37.338198,
+    "lon": -121.886315
+   },
+   {
+    "lat": 37.441976,
+    "lon": -122.14292
+   }
+  ],
+  "sources_to_targets": [
+   [
+    {
+     "begin_heading": 343.3,
+     "begin_lat": 37.354034,
+     "begin_lon": -121.955473,
+     "cost": -0.0,
+     "distance": 0.0,
+     "end_heading": 343.3,
+     "end_lat": 37.354034,
+     "end_lon": -121.955473,
+     "from_index": 0,
+     "time": 0,
+     "to_index": 0
+    },
+    {
+     "begin_heading": 163.3,
+     "begin_lat": 37.354034,
+     "begin_lon": -121.955473,
+     "cost": 1039.465,
+     "distance": 7.916,
+     "end_heading": 58.8,
+     "end_lat": 37.338198,
+     "end_lon": -121.886315,
+     "from_index": 0,
+     "time": 585,
+     "to_index": 1
+    },
+    {
+     "begin_heading": 163.3,
+     "begin_lat": 37.354034,
+     "begin_lon": -121.955473,
+     "cost": 1499.564,
+     "distance": 23.835,
+     "end_heading": 129.7,
+     "end_lat": 37.441976,
+     "end_lon": -122.14292,
+     "from_index": 0,
+     "time": 1103,
+     "to_index": 2
+    }
+   ],
+   [
+    {
+     "begin_heading": 238.8,
+     "begin_lat": 37.338198,
+     "begin_lon": -121.886315,
+     "cost": 940.096,
+     "distance": 7.683,
+     "end_heading": 343.3,
+     "end_lat": 37.354034,
+     "end_lon": -121.955473,
+     "from_index": 1,
+     "time": 543,
+     "to_index": 0
+    },
+    {
+     "begin_heading": 329.0,
+     "begin_lat": 37.338198,
+     "begin_lon": -121.886315,
+     "cost": -0.0,
+     "distance": 0.0,
+     "end_heading": 329.0,
+     "end_lat": 37.338198,
+     "end_lon": -121.886315,
+     "from_index": 1,
+     "time": 0,
+     "to_index": 1
+    },
+    {
+     "begin_heading": 238.8,
+     "begin_lat": 37.338198,
+     "begin_lon": -121.886315,
+     "cost": 1695.639,
+     "distance": 28.258,
+     "end_heading": 129.7,
+     "end_lat": 37.441976,
+     "end_lon": -122.14292,
+     "from_index": 1,
+     "time": 1232,
+     "to_index": 2
+    }
+   ],
+   [
+    {
+     "begin_heading": 309.7,
+     "begin_lat": 37.441976,
+     "begin_lon": -122.14292,
+     "cost": 1456.57,
+     "distance": 22.989,
+     "end_heading": 343.3,
+     "end_lat": 37.354034,
+     "end_lon": -121.955473,
+     "from_index": 2,
+     "time": 1044,
+     "to_index": 0
+    },
+    {
+     "begin_heading": 309.7,
+     "begin_lat": 37.441976,
+     "begin_lon": -122.14292,
+     "cost": 1660.752,
+     "distance": 27.963,
+     "end_heading": 58.8,
+     "end_lat": 37.338198,
+     "end_lon": -121.886315,
+     "from_index": 2,
+     "time": 1194,
+     "to_index": 1
+    },
+    {
+     "begin_heading": 129.7,
+     "begin_lat": 37.441976,
+     "begin_lon": -122.14292,
+     "cost": -0.0,
+     "distance": 0.0,
+     "end_heading": 129.7,
+     "end_lat": 37.441976,
+     "end_lon": -122.14292,
+     "from_index": 2,
+     "time": 0,
+     "to_index": 2
+    }
+   ]
+  ],
+  "targets": [
+   {
+    "lat": 37.354034,
+    "lon": -121.955473
+   },
+   {
+    "lat": 37.338198,
+    "lon": -121.886315
+   },
+   {
+    "lat": 37.441976,
+    "lon": -122.14292
+   }
+  ],
+  "units": "kilometers"
+ }
+}

@@ -47,6 +47,9 @@ services:
       force_rebuild: "False"
       update_existing_config: "True"
       use_tiles_ignore_pbf: "True"
+      # The image otherwise downloads default_speeds.json from a moving GitHub "master" URL at build
+      # time (unpinned, ADR-001); the 2026-12-22 real build ran without it (Valhalla's own defaults).
+      use_default_speeds_config: "False"
     deploy:
       resources:
         limits:
