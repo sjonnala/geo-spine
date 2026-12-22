@@ -1,7 +1,7 @@
 PY ?= python3
 
 .PHONY: ci test lint typecheck boundaries license-guard verify-memos catalog web fixtures fixtures-p02 fixtures-p03 \
-	fixtures-p05 p05-receipt fixtures-p06 p06-receipt p05-calibration p05-inspector-sample tiles valhalla-up
+	fixtures-p05 p05-receipt fixtures-p06 p06-receipt p05-calibration p05-inspector-sample tiles valhalla-up real-p01
 
 ci: lint typecheck boundaries catalog license-guard verify-memos p05-receipt p06-receipt p05-calibration web test
 
@@ -13,7 +13,7 @@ lint:
 	$(PY) -m ruff format --check src tools tests
 
 typecheck:
-	$(PY) -m mypy src tools/ci tools/fixtures
+	$(PY) -m mypy src tools/ci tools/fixtures tools/real
 
 boundaries:
 	lint-imports
@@ -97,3 +97,8 @@ tiles:
 # Local Valhalla (pinned multi-arch image); see docker/valhalla/compose.yaml for sizing notes.
 valhalla-up:
 	docker compose -f docker/valhalla/compose.yaml up -d
+
+# REAL Product 01 Santa Clara tables (Gate G1 step 3; not part of `make ci`). RAW holds the pinned
+# files (sha256-checked against data/catalog/releases.yaml); OUT must be outside the repository.
+real-p01:
+	PYTHONPATH=src $(PY) tools/real/build_p01_santa_clara.py --raw $(RAW) --out $(OUT)

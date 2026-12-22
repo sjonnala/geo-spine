@@ -1,6 +1,6 @@
 # data/catalog/releases.yaml: the only place a source URL may appear (ADR-001, ADR-003).
 #
-# Seeded from the APPROVED G-101 "Pinned source catalog" (11 rows) plus acs5_2023 (see its notes).
+# Seeded from the APPROVED G-101 "Pinned source catalog" (11 rows). The acs5_2023 seed row was dropped for acs5_2024 (Director call 4, 2026-12-22).
 # Rows are status: pending_download unless marked pinned (CDSS, ACS 2024, TIGER and OSM were pinned
 # on 2026-12-22 from real downloads). A pending row's release_id is a proposal, its url is the landing
 # page, and sha256 + the dated file URL are filled on first download. A pending row passes catalog
@@ -62,20 +62,6 @@ releases:
       zip_centroid (facility_zip) or suppressed. Licensee names and phones never leave curation
       (ADR-005 P1).
 
-  - release_id: acs5_2023
-    source_id: census_acs5
-    vintage: "2023"
-    url: https://www.census.gov/programs-surveys/acs
-    license_spdx: LicenseRef-US-Government-Public-Domain
-    license_class: public_domain
-    commercial_ok: true
-    status: pending_download
-    notes: >-
-      Added in G-201, not part of G-101's 11-row seed: Product 01 needs children aged 0-5
-      (tables B01001 / B09001) and ADR-004's examples cite acs5_2023. Table choice and
-      vintage are [D]; confirm before first download. Superseded by acs5_2024 (pinned 2026-12-22)
-      unless the Director keeps 2023 (call 4); kept here until that call.
-
   - release_id: acs5_2024
     source_id: census_acs5
     vintage: "2024"  # ACS 2020-2024 5-year, 2020 Census geography
@@ -93,7 +79,8 @@ releases:
       ACS20245YR_Table_Shells.txt; these sit under "In households", so group quarters are excluded.
       Santa Clara (0500000US06085): 56,523 + 42,165 + 19,750 = 118,438. Sum of 408 tracts equals the
       county for E001 and E003-E005 [V]. B09001 has no block-group (150) rows in this file, so
-      allocation falls back to tracts unless the Director picks B01001 (Director call 5 open).
+      allocation falls back to tracts and the split to block groups uses B01001 (Director call 5, 2026-12-22). Chosen over
+      acs5_2023 (Director call 4, 2026-12-22); the acs5_2023 seed row was removed.
 
   - release_id: acs5_2024_b01001
     source_id: census_acs5
@@ -109,7 +96,8 @@ releases:
       Table-based Summary File for B01001 (sex by age), 200,356,282 bytes [V 2026-12-22]. Cross-check
       table: under-5 = B01001_E003 (male) + E027 (female), Santa Clara 50,972 + 47,786. Published at
       block group: 1,173 Santa Clara block groups and 408 tracts both sum to the county [V]. Gives
-      under-5 only (no age-5 split), so it is the block-group option for Director call 5.
+      under-5 only (no age-5 split). Director call 5 (2026-12-22): used only as each block group's
+      share of its tract's under-5, to split the B09001 0-5 tract totals.
 
   - release_id: tiger_2024_06_tract
     source_id: census_tiger
@@ -133,7 +121,38 @@ releases:
     license_class: public_domain
     commercial_ok: true
     status: pinned
-    notes: California block groups, TIGER/Line 2024, 52,616,990 bytes [V]. Used only if Director call 5 picks block groups.
+    notes: California block groups, TIGER/Line 2024, 52,616,990 bytes [V]. Block-group shapes for the children split (Director call 5, 2026-12-22).
+
+  - release_id: tiger_2024_06085_addrfeat
+    source_id: census_tiger
+    vintage: "2024"
+    url: https://www2.census.gov/geo/tiger/TIGER2024/ADDRFEAT/tl_2024_06085_addrfeat.zip
+    sha256: 8ea61e13e0e5ef1be2e8b10846d611c74a9737ef3e34dc532fc4bdf2ba0c0c46
+    retrieved_at: "2026-12-22T14:19:40Z"
+    license_spdx: LicenseRef-US-Government-Public-Domain
+    license_class: public_domain
+    commercial_ok: true
+    status: pinned
+    notes: >-
+      Santa Clara address-range features, TIGER/Line 2024, 6,834,965 bytes, 61,023 segments [V].
+      Offline geocoder for CDSS centers (street-centreline interpolation, precision "street"):
+      geocoding.geo.census.gov is not reachable from the build sandbox, and this keeps the build
+      deterministic.
+
+  - release_id: census_gaz_zcta_2024
+    source_id: census_gazetteer
+    vintage: "2024"
+    url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip
+    sha256: 7b85c04a131672f58b38a950eb82855d5fd4054f0bd9bc3f69aa28897a714e3d
+    retrieved_at: "2026-12-22T14:19:45Z"
+    license_spdx: LicenseRef-US-Government-Public-Domain
+    license_class: public_domain
+    commercial_ok: true
+    status: pinned
+    notes: >-
+      2024 Gazetteer ZCTA file, 1,013,803 bytes [V]. INTPTLAT/INTPTLONG give the ZIP-centroid point
+      for family child care homes (address withheld) and for centers whose address finds no range.
+      A ZCTA approximates a USPS ZIP; it is not the same area.
 
   - release_id: google_aef_2025
     source_id: google_aef
