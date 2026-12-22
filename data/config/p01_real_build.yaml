@@ -1,0 +1,66 @@
+# Product 01 real-data build config (Gate G1 step 3). Read by tools/real/build_p01_santa_clara.py.
+# Director decisions of 2026-12-22 ("Yes! go with all six as suggested") are recorded inline.
+# No source URL lives here (ADR-001): inputs are named by release_id and resolved against
+# data/catalog/releases.yaml, whose sha256 is checked before any file is read.
+
+region:
+  county_fips: "06085"
+  cdss_county_name: SANTA CLARA
+  h3_res: 8
+
+inputs:  # release_id -> file name inside the raw-data folder (outside git)
+  cdss_ccl_centers_2025-05-27: cdss/cdss_ccl_child_care_centers_2025-05-27.csv
+  cdss_ccl_fcch_2025-05-27: cdss/cdss_ccl_family_child_care_homes_2025-05-27.csv
+  acs5_2024: acs/acsdt5y2024-b09001.dat
+  acs5_2024_b01001: acs/acsdt5y2024-b01001.dat
+  tiger_2024_06_tract: tiger/tl_2024_06_tract.zip
+  tiger_2024_06_bg: tiger/tl_2024_06_bg.zip
+  tiger_2024_06085_addrfeat: tiger/tl_2024_06085_addrfeat.zip
+  census_gaz_zcta_2024: gazetteer/2024_Gaz_zcta_national.zip
+  census_geocoder_cdss_centers_2026-12-22: geocoder/census_batch_cdss_centers_2026-12-22.csv
+
+# CDSS Community Care Licensing, real 17-column layout (both centers and FCCH files, 2025-05-27).
+# canonical name -> raw column name. Raw columns not listed here are dropped at read time.
+cdss_columns:
+  facility_id: facility_number
+  facility_type: facility_type
+  address: facility_address
+  zip: facility_zip
+  county: county_name
+  capacity: facility_capacity
+  status: facility_status
+# Never read past the alias step (ADR-005 P1): licensee, facility_administrator,
+# facility_telephone_number, facility_name, facility_city, facility_state, regional_office,
+# license_first_date, closed_date, file_date.
+
+cdss_kind:  # raw facility_type -> curated kind
+  DAY CARE CENTER: childcare_center
+  INFANT CENTER: childcare_center
+  SINGLE LICENSED CHILD CARE CENTER: childcare_center
+  FAMILY DAY CARE HOME: family_childcare_home
+
+# Decision 6: school-age centers serve ages 5+, so they are left out of the 0-5 seat count.
+cdss_excluded_types:
+  - SCHOOL AGE DAY CARE CENTER
+
+cdss_status_kept: LICENSED
+
+# Decision 5: children 0-5 = B09001 E003+E004+E005 at tract level (B09001 has no block groups),
+# split to block groups by each block group's share of B01001 under-5 (E003+E027) in its tract,
+# then spread evenly over the H3 res-8 cells whose centres fall inside each block group.
+children:
+  acs_release: acs5_2024  # Decision 4: ACS 2020-2024; the acs5_2023 seed row is removed.
+  split_release: acs5_2024_b01001
+  tract_columns: [B09001_E003, B09001_E004, B09001_E005]
+  block_group_columns: [B01001_E003, B01001_E027]
+
+# Decisions 2 and 3 (config only in this step; routing comes in step 4).
+access:
+  d0_minutes: 15
+  decay: binary
+  sensitivity_minutes: [10, 20]
+  max_zip_centroid_seat_share: 0.5
+
+# Decision 1: the per-cell table stays internal. Real derived tables and tiles are written only to
+# the raw-data folder and are never committed; only rendered tiles and memos may be published.
+publish_per_cell_table: false
