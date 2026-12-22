@@ -17,6 +17,7 @@ inputs:  # release_id -> file name inside the raw-data folder (outside git)
   tiger_2024_06_bg: tiger/tl_2024_06_bg.zip
   tiger_2024_06085_addrfeat: tiger/tl_2024_06085_addrfeat.zip
   census_gaz_zcta_2024: gazetteer/2024_Gaz_zcta_national.zip
+  census_geocoder_cdss_centers_2026-12-22: geocoder/census_batch_cdss_centers_2026-12-22.csv
 
 # CDSS Community Care Licensing, real 17-column layout (both centers and FCCH files, 2025-05-27).
 # canonical name -> raw column name. Raw columns not listed here are dropped at read time.

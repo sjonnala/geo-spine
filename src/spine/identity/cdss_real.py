@@ -4,7 +4,8 @@ The real files have 17 columns and no coordinates (see data/config/p01_real_buil
 renamed through the column-alias config first, so names, licensees, administrators and phones are
 never read past that step (ADR-005 P1). Each kept facility is then placed by a locator:
 
-* centers: TIGER address-range interpolation (precision ``street``), else the ZCTA internal point
+* centers: the pinned Census Geocoder batch point, else TIGER address-range interpolation (both
+  precision ``street``), else the ZCTA internal point
   of their ZIP as a labelled interim (``zip_centroid``, reason ``address_unmatched``);
 * family child care homes: the address is withheld by law, so always the ZCTA point;
 * no usable ZIP either: ``suppressed`` (kept in the table, never routed or counted).
@@ -83,7 +84,10 @@ def curate_real_cdss(
     street: StreetLocator,
     zips: Mapping[str, tuple[float, float]],
     stats: CurationStats | None = None,
+    census: Mapping[str, tuple[float, float]] | None = None,
 ) -> list[Placed]:
+    """Place licensed 0-5 facilities. For a center, a pinned Census Geocoder point (``census``,
+    by facility id) wins, then the TIGER address-range ``street`` locator, then the ZIP point."""
     st = stats if stats is not None else CurationStats()
     out: list[Placed] = []
     for r in alias_rows(raw_rows, cfg.columns):
@@ -108,7 +112,8 @@ def curate_real_cdss(
         if kind == "family_childcare_home":
             hit, reason = None, "address_withheld"
         else:
-            hit = street(r["address"], z)
+            pinned = (census or {}).get(r["facility_id"])
+            hit = (*pinned, "census_geocoder") if pinned else street(r["address"], z)
             reason = f"address_matched_{hit[2]}" if hit else "address_unmatched"
         if hit is not None:
             lat, lon, precision = hit[0], hit[1], "street"

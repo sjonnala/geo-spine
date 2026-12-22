@@ -154,6 +154,24 @@ releases:
       for family child care homes (address withheld) and for centers whose address finds no range.
       A ZCTA approximates a USPS ZIP; it is not the same area.
 
+  - release_id: census_geocoder_cdss_centers_2026-12-22
+    source_id: census_geocoder
+    vintage: "2026-12-22"
+    url: https://geocoding.geo.census.gov/geocoder/locations/addressbatch
+    sha256: fbeada126941a267f529d80381ac81e4cf5e6631fc958b7f490f326f50ab099e
+    retrieved_at: "2026-12-22T15:02:48Z"
+    license_spdx: LicenseRef-CHHS-Terms-of-Use
+    license_class: restricted
+    commercial_ok: false
+    status: pinned
+    notes: >-
+      Saved response of the Census Geocoder batch service (benchmark Public_AR_Current), 110,464
+      bytes, for the 694 licensed 0-5 Santa Clara centers in cdss_ccl_centers_2025-05-27 (input
+      sent: id, address, city, state, ZIP; no names or licensees). 647 Match, 47 No_Match [V].
+      Preferred center location (Satish, 2026-12-22); TIGER address ranges are the fallback.
+      Checked against them: 598 shared matches, median 8 m apart. Class follows the CDSS input
+      (stricter reading) because each row carries a facility number and address.
+
   - release_id: google_aef_2025
     source_id: google_aef
     vintage: "2025"  # embedding years now span 2017-2025 [V2]

@@ -37,6 +37,7 @@ PINNED_2026_12_22 = {
     "osm_geofabrik_ca_2026-12-21",
     "tiger_2024_06085_addrfeat",
     "census_gaz_zcta_2024",
+    "census_geocoder_cdss_centers_2026-12-22",
 }
 
 

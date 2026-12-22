@@ -44,7 +44,7 @@ from spine.compute.children_alloc import (
 )
 from spine.identity.cdss_real import CdssConfig, CurationStats, Placed, curate_real_cdss
 from spine.identity.facilities import facility_columns
-from spine.identity.geocode import AddressRangeIndex, zip_centroids
+from spine.identity.geocode import AddressRangeIndex, census_batch_points, zip_centroids
 from spine.identity.tiger_io import (
     Ring,
     acs_rows_from_file,
@@ -172,6 +172,8 @@ def build_facilities(
     ccfg = CdssConfig.from_dict(cfg)
     index = AddressRangeIndex.from_addrfeat(read_shapefile_zip(paths["tiger_2024_06085_addrfeat"]))
     zips = zip_centroids(read_tsv_zip(paths["census_gaz_zcta_2024"]))
+    with paths["census_geocoder_cdss_centers_2026-12-22"].open(encoding="utf-8", newline="") as f:
+        census = census_batch_points(csv.reader(f))
     placed: list[Placed] = []
     stats: dict[str, CurationStats] = {}
     for rid in ("cdss_ccl_centers_2025-05-27", "cdss_ccl_fcch_2025-05-27"):
@@ -181,7 +183,7 @@ def build_facilities(
         with paths[rid].open(encoding="utf-8", newline="") as f:
             rows = list(csv.DictReader(f))
         stats[rid] = CurationStats()
-        placed += curate_real_cdss(rows, ccfg, prov, index.locate, zips, stats[rid])
+        placed += curate_real_cdss(rows, ccfg, prov, index.locate, zips, stats[rid], census)
     return placed, stats
 
 

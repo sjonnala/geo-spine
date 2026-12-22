@@ -22,7 +22,13 @@ import yaml
 from spine.catalog.models import LicenseClass, Provenance
 from spine.compute.children_alloc import round_preserving_total, split_tracts_to_block_groups, spread_to_cells
 from spine.identity.cdss_real import CdssConfig, CurationStats, alias_rows, curate_real_cdss
-from spine.identity.geocode import AddressRangeIndex, interpolate, normalize_street, split_address
+from spine.identity.geocode import (
+    AddressRangeIndex,
+    census_batch_points,
+    interpolate,
+    normalize_street,
+    split_address,
+)
 from spine.identity.tiger_io import iter_acs_rows, read_dbf, read_shapefile_zip
 from support.shapefile_writer import dbf_bytes, square, write_shapefile_zip
 
@@ -187,6 +193,33 @@ def test_curation_applies_status_type_and_placement_rules() -> None:
     assert h1.facility.h3_r8 == h3.latlng_to_cell(37.31, -121.89, 8)
 
 
+def test_census_geocoder_point_wins_then_tiger_then_zip() -> None:
+    cfg = CdssConfig.from_dict(_cfg())
+    rows = [
+        _cdss_row(facility_number="C1", facility_address="150 MAIN AVENUE"),
+        _cdss_row(facility_number="C2", facility_address="5 NOWHERE LANE"),
+        _cdss_row(facility_number="H1", facility_type="FAMILY DAY CARE HOME", facility_address="Unavailable"),
+    ]
+    census = census_batch_points(
+        [
+            ["C1", "150 MAIN AVE, X, CA, 95000", "Match", "Exact", "150 MAIN AVE", "-121.8,37.4", "1", "R"],
+            ["C2", "5 NOWHERE LANE, X, CA, 95000", "No_Match"],
+            ["C3", "1 TIE ST, X, CA, 95000", "Tie"],
+            ["H1", "1 HOME ST", "Match", "Exact", "1 HOME ST", "-121.7,37.5", "2", "L"],
+        ]
+    )
+    assert census == {"C1": (37.4, -121.8), "H1": (37.5, -121.7)}
+    placed = curate_real_cdss(rows, cfg, _prov(), _index().locate, {"95000": (37.31, -121.89)}, None, census)
+    by_id = {p.facility.facility_id: p for p in placed}
+    assert (by_id["C1"].reason, by_id["C1"].lat, by_id["C1"].lon) == (
+        "address_matched_census_geocoder",
+        37.4,
+        -121.8,
+    )
+    assert by_id["C2"].reason == "address_unmatched"
+    assert by_id["H1"].reason == "address_withheld"  # homes never take a street point
+
+
 # --- children allocation ----------------------------------------------------------------------------
 
 
@@ -222,7 +255,7 @@ def _sha(p: Path) -> str:
 
 
 def _write_raw(raw: Path) -> dict[str, str]:
-    for d in ("cdss", "acs", "tiger", "gazetteer"):
+    for d in ("cdss", "acs", "tiger", "gazetteer", "geocoder"):
         (raw / d).mkdir(parents=True)
     files = {
         "cdss_ccl_centers_2025-05-27": "cdss/centers.csv",
@@ -233,6 +266,7 @@ def _write_raw(raw: Path) -> dict[str, str]:
         "tiger_2024_06_bg": "tiger/bg.zip",
         "tiger_2024_06085_addrfeat": "tiger/addrfeat.zip",
         "census_gaz_zcta_2024": "gazetteer/zcta.zip",
+        "census_geocoder_cdss_centers_2026-12-22": "geocoder/batch.csv",
     }
     for name, rows in (
         (
@@ -240,6 +274,7 @@ def _write_raw(raw: Path) -> dict[str, str]:
             [
                 _cdss_row(facility_number="C1", facility_address="150 MAIN AVENUE", facility_capacity="60"),
                 _cdss_row(facility_number="C2", facility_address="7 ELM ST", facility_capacity="30"),
+                _cdss_row(facility_number="C4", facility_address="9 OAK ST", facility_capacity="20"),
                 _cdss_row(facility_number="S1", facility_type="SCHOOL AGE DAY CARE CENTER"),
             ],
         ),
@@ -305,6 +340,11 @@ def _write_raw(raw: Path) -> dict[str, str]:
     write_shapefile_zip(raw / "tiger/addrfeat.zip", "addrfeat", 3, ADDR_FIELDS, [MAIN], [MAIN_LINE])
     with zipfile.ZipFile(raw / "gazetteer/zcta.zip", "w") as zf:
         zf.writestr("zcta.txt", "GEOID\tINTPTLAT\tINTPTLONG   \n95000\t37.31\t-121.89\n")
+    (raw / "geocoder/batch.csv").write_text(
+        '"C2","7 ELM ST, SYNTH, CA, 95000","Match","Exact","7 ELM ST, SYNTH, CA, 95000",'
+        '"-121.905,37.305","9","L"\n"C4","9 OAK ST, SYNTH, CA, 95000","No_Match"\n',
+        encoding="utf-8",
+    )
     return files
 
 
@@ -362,15 +402,21 @@ def test_end_to_end_on_synthetic_raw_files(tmp_path: Path) -> None:
     prec = dict(
         zip(fac.column("facility_id").to_pylist(), fac.column("location_precision").to_pylist(), strict=True)
     )
-    assert prec == {"C1": "street", "C2": "zip_centroid", "H1": "zip_centroid"}  # S1 excluded
+    assert prec == {"C1": "street", "C2": "street", "C4": "zip_centroid", "H1": "zip_centroid"}  # no S1
     kids = pq.read_table(out / "children.parquet").to_pylist()
     assert sum(r["children_0_5"] for r in kids) == 100 and {r["release_id"] for r in kids} == {"acs5_2024"}
     summary = json.loads((out / "build_summary.json").read_text())
     assert summary["children"]["county_b09001_0_5"] == summary["children"]["cell_sum"] == 100
-    assert summary["seats"]["seats_counted_0_5"] == 104
-    assert summary["seats"]["zip_centroid_seat_share_county"] == pytest.approx(44 / 104, abs=1e-4)
+    assert summary["seats"]["seats_counted_0_5"] == 124
+    assert summary["seats"]["zip_centroid_seat_share_county"] == pytest.approx(34 / 124, abs=1e-4)
+    placement = summary["facilities"]["cdss_ccl_centers_2025-05-27"]["placement"]
+    assert placement == {
+        "address_matched_census_geocoder": 1,
+        "address_matched_zip": 1,
+        "address_unmatched": 1,
+    }
     assert (out / "geocode_unmatched.csv").read_text().splitlines()[1:] == [
-        "C2,zip_centroid,address_unmatched"
+        "C4,zip_centroid,address_unmatched"
     ]
 
 

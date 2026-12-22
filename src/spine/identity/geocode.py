@@ -1,7 +1,10 @@
 """Deterministic, offline geocoding for CDSS facilities (no web geocoder, no network at build time).
 
-Two locators, both built from pinned Census files:
+Three locators, all built from pinned Census files, tried in this order for a center:
 
+* ``census_batch_points``: a saved, pinned response of the Census Geocoder batch service
+  (``addressbatch``, benchmark Public_AR_Current). The build reads the saved file and never
+  calls the service. Precision ``street`` (the service also interpolates along the centreline).
 * ``AddressRangeIndex``: TIGER/Line ADDRFEAT address ranges. A street address is matched on its
   normalized street name, ZIP and house-number range (with parity), then placed by linear
   interpolation along the matched segment. Precision ``street``: the point lies on the street
@@ -16,7 +19,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 # USPS Publication 28 street suffix and directional abbreviations (the subset seen in CDSS).
@@ -202,6 +205,20 @@ class AddressRangeIndex:
                 if hits:
                     return hits[0][0], hits[0][1], name
         return None
+
+
+def census_batch_points(rows: Iterable[Sequence[str]]) -> dict[str, tuple[float, float]]:
+    """Facility id -> (lat, lon) from a saved Census Geocoder ``addressbatch`` response.
+
+    Columns: id, input address, match flag, match type, matched address, "lon,lat", TIGER line
+    id, side. Only rows flagged ``Match`` are kept (``No_Match`` and ``Tie`` are dropped), so a
+    center the geocoder could not place falls through to the address-range locator."""
+    out: dict[str, tuple[float, float]] = {}
+    for row in rows:
+        if len(row) >= 6 and row[2] == "Match":
+            lon, lat = (float(v) for v in row[5].split(","))
+            out[row[0]] = (lat, lon)
+    return out
 
 
 def zip_centroids(gazetteer_rows: Iterable[Mapping[str, str]]) -> dict[str, tuple[float, float]]:
