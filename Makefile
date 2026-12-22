@@ -104,7 +104,9 @@ real-p01:
 	PYTHONPATH=src $(PY) tools/real/build_p01_santa_clara.py --raw $(RAW) --out $(OUT)
 
 # REAL Product 01 drive-time matrix from a running Valhalla (Gate G1 step 4; not part of `make ci`).
-# TABLES = output of real-p01; OUT must be outside the repository.
+# TABLES = output of real-p01; OUT must be outside the repository. The server needs
+# thor.costmatrix.allow_second_pass=true in custom_files/valhalla.json (see the recorder's docstring):
+#   jq '.thor.costmatrix.allow_second_pass = true' valhalla.json > v.json && mv v.json valhalla.json
 real-p01-routing:
 	PYTHONPATH=src $(PY) tools/real/record_p01_routing.py --tables $(TABLES) --out $(OUT) \
 		--url $(or $(VALHALLA_URL),http://localhost:8002) --note "$(NOTE)"

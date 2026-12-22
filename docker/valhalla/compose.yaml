@@ -50,6 +50,10 @@ services:
       # The image otherwise downloads default_speeds.json from a moving GitHub "master" URL at build
       # time (unpinned, ADR-001); the 2026-12-22 real build ran without it (Valhalla's own defaults).
       use_default_speeds_config: "False"
+      # The image has no variable for it, so after the first start set
+      # thor.costmatrix.allow_second_pass = true in custom_files/valhalla.json and restart. With it off,
+      # sources_to_targets stops at its local-road hierarchy limits and returns null for cells joined
+      # by long tracks or service roads (110 Santa Clara cells on 2026-12-22); /route was unaffected.
     deploy:
       resources:
         limits:
