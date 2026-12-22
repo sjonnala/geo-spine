@@ -41,7 +41,7 @@ function layers(sourceLayer) {
       paint: { "line-color": "#ffffff", "line-width": 0.5 },
     },
     {
-      // Centers only, rooftop precision; family child care homes are never drawn as points.
+      // Centers only, rooftop or street precision; family child care homes are never drawn as points.
       id: "centers", type: "circle", source: "centers",
       paint: {
         "circle-color": "#e6550d", "circle-stroke-color": "#fff", "circle-stroke-width": 1,

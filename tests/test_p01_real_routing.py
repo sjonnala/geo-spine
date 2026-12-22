@@ -155,3 +155,38 @@ def test_memo_tiles_refuses_output_inside_the_repository(tmp_path: Path) -> None
         str(ROOT / "data" / "x"),
     ]
     assert mt.main(args) == 2
+
+
+def test_centers_layer_draws_rooftop_and_street_points_only() -> None:
+    from spine.surface.p01_tiles import centers_feature_collection
+
+    fc = centers_feature_collection(
+        [
+            ("childcare_center", "rooftop", 40, 37.30, -121.90),
+            ("childcare_center", "street", 30, 37.31, -121.91),
+            ("childcare_center", "zip_centroid", 20, 37.32, -121.92),
+            ("childcare_center", "suppressed", 10, None, None),
+            ("family_childcare_home", "street", 8, 37.33, -121.93),
+        ]
+    )
+    assert [f["properties"]["licensed_capacity"] for f in fc["features"]] == [40, 30]
+
+
+def test_memo_cites_the_family_home_file_when_it_is_separate() -> None:
+    from spine.decision.childcare_gap import P01Releases
+    from spine.surface.p01_memo import render_memo
+
+    class _Cell:
+        h3_r8, minutes, children_0_5 = "8828347029fffff", 15, 10
+        seats_per_child, allocated_seats, gap_seats = 0.5, 5.0, 5.0
+        facilities_in_reach, raw_seats_in_reach = 2, 30
+
+    class _Region:
+        total_seats, simple_ratio_seats_counted, double_count_factor = 30, 60, 2.0
+
+    class _Diff:
+        radius_mi, minutes, jaccard, radius_only, iso_only = 2.0, 15, 0.5, 1, 2
+
+    rel = P01Releases("acs_2024", "cdss_c_2025", "osm_2026", "osm_2026", cdss_homes="cdss_h_2025")
+    body = render_memo(_Cell(), _Region(), _Diff(), rel, synthetic=False)  # type: ignore[arg-type]
+    assert "[src:cdss_c_2025] [src:cdss_h_2025]" in body and "county build" in body

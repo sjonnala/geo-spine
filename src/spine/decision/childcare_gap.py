@@ -143,6 +143,7 @@ class P01Releases:
     cdss: str
     routing: str  # Kernel #1 isochrone recording
     matrix: str  # origin-destination matrix recording used by 2SFCA
+    cdss_homes: str | None = None  # second CDSS file when homes ship separately (real data)
 
 
 def feature_rows(

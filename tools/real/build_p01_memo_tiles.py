@@ -58,6 +58,7 @@ REL = P01Releases(
     cdss="cdss_ccl_centers_2025-05-27",
     routing="osm_geofabrik_ca_2026-12-21",
     matrix="osm_geofabrik_ca_2026-12-21",
+    cdss_homes="cdss_ccl_fcch_2025-05-27",
 )
 EXTENT = 4096
 
@@ -249,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     cell = region.cells[origin]
     rows = feature_rows(cell, region, diff, REL)
-    allowed = {REL.acs, REL.cdss, REL.routing, REL.matrix}
+    allowed = {REL.acs, REL.cdss, REL.routing, REL.matrix, str(REL.cdss_homes)}
     memo, findings = build_memo(cell, region, diff, REL, rows, allowed, datetime.now(UTC), synthetic=False)
     if findings:
         print(f"memo failed grounding: {findings}", file=sys.stderr)

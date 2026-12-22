@@ -41,7 +41,9 @@ def render_memo(
     0.5% tolerance (G-103 finding 1); no statute numbers in prose (G-103 finding 2)."""
     m = cell.minutes
     scope = "fixture region" if synthetic else "county build"
-    a, c, r, x = rel.acs, rel.cdss, rel.routing, rel.matrix
+    a, r, x = rel.acs, rel.routing, rel.matrix
+    # Seat figures cite every CDSS file they come from (centers and, when separate, family homes).
+    c = rel.cdss if rel.cdss_homes is None else f"{rel.cdss}] [src:{rel.cdss_homes}"
     if cell.gap_seats > 0:
         gap_line = (
             f"- Seats allocated to this cell: {cell.allocated_seats:,.2f}, leaving a {GAP_TERM} of "
@@ -96,7 +98,11 @@ def build_memo(
         memo_id=f"p01:{cell.h3_r8}:{cell.minutes}",
         subject_id=f"{cell.h3_r8}:{cell.minutes}min",
         body_md=body,
-        cited_releases=tuple(sorted({rel.acs, rel.cdss, rel.routing, rel.matrix})),
+        cited_releases=tuple(
+            sorted(
+                {rel.acs, rel.cdss, rel.routing, rel.matrix} | ({rel.cdss_homes} if rel.cdss_homes else set())
+            )
+        ),
         grounding_passed=not findings,
         model_id=MODEL_ID,
         generated_at=generated_at,
