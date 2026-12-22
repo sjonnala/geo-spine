@@ -1,0 +1,97 @@
+"""Product 01 real routing (Gate G1 step 4).
+
+* The two small REAL cassettes in tests/fixtures/valhalla/cassettes_real/ replay offline and parse.
+* The matrix recorder is tested with a fake client on SYNTHETIC tables only.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import h3
+import pyarrow as pa
+import pyarrow.parquet as pq
+import record_p01_routing as rec
+import shapely
+
+from spine.compute.isochrone_diff import parse_valhalla_isochrone
+from spine.compute.valhalla_client import ValhallaClient, matrix_request, parse_matrix_minutes
+
+ROOT = Path(__file__).resolve().parents[1]
+REAL = ROOT / "tests" / "fixtures" / "valhalla" / "cassettes_real"
+
+
+def test_real_cassettes_replay_offline_and_carry_odbl_attribution() -> None:
+    client = ValhallaClient(mode="replay", cassette_dir=REAL)
+    lat, lon = h3.cell_to_latlng(h3.latlng_to_cell(37.3541, -121.9552, 8))
+    iso = client.isochrone(
+        {
+            "locations": [{"lat": round(lat, 6), "lon": round(lon, 6)}],
+            "costing": "auto",
+            "contours": [{"time": 10}, {"time": 15}, {"time": 20}],
+            "polygons": True,
+        }
+    )
+    assert [c.minutes for c in parse_valhalla_isochrone(iso)] == [10, 15, 20]
+    pts = [(37.3541, -121.9552), (37.3382, -121.8863), (37.4419, -122.1430)]
+    minutes = parse_matrix_minutes(client.matrix(matrix_request(pts, pts)), ["a", "b", "c"], ["a", "b", "c"])
+    assert minutes[("a", "a")] < 1.0 and 5.0 < minutes[("a", "b")] < 20.0  # Santa Clara -> San Jose
+    for p in REAL.iterdir():
+        note = json.loads(p.read_text(encoding="utf-8"))["_note"]
+        assert "REAL" in note and "OpenStreetMap contributors" in note
+
+
+class FakeClient:
+    """Answers a concise matrix: 60 s per 0.01 degree, unreachable beyond 0.5 degree."""
+
+    def __init__(self) -> None:
+        self.bodies: list[dict[str, Any]] = []
+
+    def matrix(self, body: dict[str, Any]) -> dict[str, Any]:
+        self.bodies.append(body)
+
+        def sec(a: dict[str, float], b: dict[str, float]) -> int | None:
+            d = abs(a["lat"] - b["lat"]) + abs(a["lon"] - b["lon"])
+            return None if d > 0.5 else round(d * 6000)
+
+        return {
+            "sources_to_targets": {
+                "durations": [[sec(s, t) for t in body["targets"]] for s in body["sources"]]
+            }
+        }
+
+
+def _tables(d: Path) -> None:
+    cells = [h3.latlng_to_cell(37.30 + 0.01 * k, -121.90, 8) for k in range(5)]
+    pq.write_table(
+        pa.Table.from_pylist([{"h3_r8": c, "children_0_5": 10} for c in cells]), d / "children.parquet"
+    )
+    pts = {"F1": (37.30, -121.90), "F2": (37.30, -121.90), "F3": (37.32, -121.88), "F4": None}
+    rows = [
+        {
+            "facility_id": fid,
+            "location_precision": "suppressed" if p is None else "street",
+            "geom": None if p is None else shapely.to_wkb(shapely.Point(p[1], p[0])),
+        }
+        for fid, p in pts.items()
+    ]
+    pq.write_table(pa.Table.from_pylist(rows), d / "facility.parquet")
+
+
+def test_recorder_dedupes_targets_and_batches_under_the_pair_limit(tmp_path: Path, monkeypatch: Any) -> None:
+    _tables(tmp_path)
+    cells, targets, fac_to_target = rec.load_points(tmp_path)
+    assert len(cells) == 5 and len(targets) == 2  # F1 and F2 share one address; F4 is suppressed
+    assert fac_to_target == {"F1": 0, "F2": 0, "F3": 1}
+    monkeypatch.setattr(rec, "MAX_PAIRS", 4)  # 2 targets -> 2 sources per request
+    fake = FakeClient()
+    grid = rec.record_matrix(fake, cells, targets)  # type: ignore[arg-type]
+    assert len(fake.bodies) == 3 and all(len(b["sources"]) * len(b["targets"]) <= 4 for b in fake.bodies)
+    assert all(b["verbose"] is False for b in fake.bodies)
+    assert len(grid) == 5 and all(len(r) == 2 for r in grid)
+
+
+def test_recorder_refuses_output_inside_the_repository(tmp_path: Path) -> None:
+    assert rec.main(["--tables", str(tmp_path), "--out", str(ROOT / "data" / "x"), "--note", "n"]) == 2
