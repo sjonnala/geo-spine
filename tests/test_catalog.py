@@ -34,6 +34,7 @@ PINNED_2026_12_22 = {
     "acs5_2024_b01001",
     "tiger_2024_06_tract",
     "tiger_2024_06_bg",
+    "osm_geofabrik_ca_2026-12-21",
 }
 
 
@@ -54,19 +55,19 @@ def test_g101_corrections_carried() -> None:
     for rid in ("cdss_ccl_centers_2025-05-27", "cdss_ccl_fcch_2025-05-27"):
         cdss = cat[rid]
         assert cdss.license_class is LicenseClass.RESTRICTED and not cdss.commercial_ok
-    assert "2 OCPU / 12 GB" in (cat["osm_geofabrik_ca_2026-11-20"].notes or "")
+    assert "2 OCPU / 12 GB" in (cat["osm_geofabrik_ca_2026-12-21"].notes or "")
 
 
 def test_pending_release_cannot_feed_a_build() -> None:
     with pytest.raises(CatalogError, match="sha256 not pinned"):
-        assert_publishable(load_catalog(REAL), ["osm_geofabrik_ca_2026-11-20"])
+        assert_publishable(load_catalog(REAL), ["overture_places_2026-11"])
     with pytest.raises(CatalogError, match="not in releases.yaml"):
         assert_publishable(load_catalog(REAL), ["nope_2026"])
 
 
 def test_latest_row_fails_catalog(tmp_path: Path) -> None:
     bad = tmp_path / "r.yaml"
-    bad.write_text(REAL.read_text().replace('vintage: "2026-11-20"', 'vintage: "latest"', 1))
+    bad.write_text(REAL.read_text().replace('vintage: "2026-12-21"', 'vintage: "latest"', 1))
     with pytest.raises(CatalogError, match="latest"):
         load_catalog(bad)
     assert main(["x", str(bad)]) == 1

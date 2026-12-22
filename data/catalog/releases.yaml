@@ -1,8 +1,8 @@
 # data/catalog/releases.yaml: the only place a source URL may appear (ADR-001, ADR-003).
 #
 # Seeded from the APPROVED G-101 "Pinned source catalog" (11 rows) plus acs5_2023 (see its notes).
-# Rows are status: pending_download unless marked pinned (CDSS, ACS 2024 and TIGER were pinned on
-# 2026-12-22 from real downloads). A pending row's release_id is a proposal, its url is the landing
+# Rows are status: pending_download unless marked pinned (CDSS, ACS 2024, TIGER and OSM were pinned
+# on 2026-12-22 from real downloads). A pending row's release_id is a proposal, its url is the landing
 # page, and sha256 + the dated file URL are filled on first download. A pending row passes catalog
 # validation but can never feed a published build (spine.catalog.releases.assert_publishable).
 # CI and tests use the synthetic fixture catalog at tests/fixtures/releases.fixture.yaml instead.
@@ -148,20 +148,25 @@ releases:
       dataset is produced by Google and Google DeepMind." Pull the COGs from GCS or Source
       Cooperative to avoid Earth Engine platform terms, which are paid for commercial use [D].
 
-  - release_id: osm_geofabrik_ca_2026-11-20
+  - release_id: osm_geofabrik_ca_2026-12-21
     source_id: osm_geofabrik_ca
-    vintage: "2026-11-20"  # proposed dated extract [D]; never california-latest.osm.pbf
-    url: https://download.geofabrik.de/north-america/us.html
+    vintage: "2026-12-21"  # Geofabrik dated extract california-261221; never california-latest.osm.pbf
+    url: https://download.geofabrik.de/north-america/us/california/california-261221.osm.pbf
+    sha256: 3cfa06c063f6d761811226d0e34ff785763a4888a87c2701dc2e7c7c23eb3ca7
+    retrieved_at: "2026-12-22T14:10:46Z"
     license_spdx: ODbL-1.0
     license_class: share_alike
     commercial_ok: true
-    status: pending_download
+    status: pinned
     notes: >-
-      California extract is 1.2 GB [V]. Feeds Valhalla routing tiles; isochrone catchments are an
-      ODbL derivative database (ADR-005 L1). Build tiles on the Mac first and record peak memory
-      here. Oracle Always Free Ampere A1 is now 2 OCPU / 12 GB (was 4/24) [V2]: serve prebuilt
-      tiles there, rebuild only Bay Area-sized extracts. Still pending: download.geofabrik.de reset
-      the connection from the cloud sandbox on 2026-12-22, so no extract was pinned.
+      California extract, 1,341,821,240 bytes [V 2026-12-22]. Downloaded on the Mac because
+      download.geofabrik.de resets connections from the cloud sandbox; retrieved_at is when the
+      download finished. Dated files now live under north-america/us/california/ (eight dated
+      extracts listed on 2026-12-22, no NorCal sub-region). Feeds Valhalla routing tiles; isochrone
+      catchments are an ODbL derivative database (ADR-005 L1). Bay Area clip bbox, osmium version
+      and clip sha256 go here once the clip is made. Build tiles first and record peak memory here.
+      Oracle Always Free Ampere A1 is now 2 OCPU / 12 GB (was 4/24) [V2]: serve prebuilt tiles
+      there, rebuild only Bay Area-sized extracts.
 
   - release_id: overture_transportation_2026-11
     source_id: overture_transportation
