@@ -123,16 +123,15 @@ def test_locator_zip_and_parity_pass() -> None:
     assert hit[1] == pytest.approx(-121.89, abs=5e-4) and hit[0] == pytest.approx(37.30)
 
 
-def test_locator_relaxes_parity_then_zip_but_rejects_namesakes() -> None:
+def test_locator_relaxes_parity_but_never_the_zip() -> None:
     one_sided = dict(MAIN, LFROMHN="", LTOHN="")  # odd side has no range
-    assert AddressRangeIndex.from_addrfeat([(one_sided, MAIN_LINE)]).locate("151 MAIN AVE", "95000")[2] == (  # type: ignore[index]
-        "zip_any_parity"
-    )
-    assert _index().locate("150 MAIN AVE", "95999")[2] == "name_only"  # type: ignore[index]
+    hit = AddressRangeIndex.from_addrfeat([(one_sided, MAIN_LINE)]).locate("151 MAIN AVE", "95000")
+    assert hit is not None and hit[2] == "zip_any_parity"
+    assert _index().locate("150 MAIN AVE", "95999") is None  # right street, wrong ZIP: no guess
     far = dict(MAIN, TLID="2", ZIPL="95111", ZIPR="95111")
     namesake = _index((far, [[(-121.60, 37.10), (-121.58, 37.10)]]))
-    assert namesake.locate("150 MAIN AVE", "95999") is None  # two streets 30 km apart: no guess
-    assert namesake.locate("150 MAIN AVE", "95111")[2] == "zip"  # type: ignore[index]
+    hit = namesake.locate("150 MAIN AVE", "95111")
+    assert hit is not None and hit[2] == "zip" and hit[1] == pytest.approx(-121.59, abs=5e-4)
     assert _index().locate("999 MAIN AVE", "95000") is None
 
 

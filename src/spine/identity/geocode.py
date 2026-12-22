@@ -175,48 +175,33 @@ class AddressRangeIndex:
     def locate(self, address: str, zip_code: str) -> tuple[float, float, str] | None:
         """(lat, lon, pass) on the matched segment, or None.
 
-        Passes, strictest first: ``zip`` (ZIP and parity agree), ``zip_any_parity`` (the house
-        number sits on the other side's range of the right block), then ``name_only`` and
-        ``name_only_any_parity``, which ignore the ZIP but are accepted only when every
-        candidate point lies within ``CLUSTER_KM`` of the first (one street, not two namesakes)."""
+        Passes, strictest first: ``zip`` (ZIP and parity agree), then ``zip_any_parity`` (the house
+        number sits on the other side's range of the right block). The ZIP must always agree: a
+        name-only match was checked against the Census geocoder on 2026-12-22 and put a center on
+        a namesake street 16 km away, so an address with no ZIP match goes to its ZIP point."""
         parsed = split_address(address)
         if parsed is None:
             return None
         hn, street = parsed
         keys = self._keys(street)
-        passes: tuple[tuple[str, bool, bool], ...] = (
-            ("zip", True, True),
-            ("zip_any_parity", True, False),
-            ("name_only", False, True),
-            ("name_only_any_parity", False, False),
+        passes: tuple[tuple[str, bool], ...] = (
+            ("zip", True),
+            ("zip_any_parity", False),
         )
-        for name, need_zip, need_parity in passes:
+        for name, need_parity in passes:
             hits: list[tuple[float, float]] = []
             for key in keys:
                 for seg in self._by_street[key]:
                     for side in seg.sides:
-                        if need_zip and side.zip != zip_code:
+                        if side.zip != zip_code:
                             continue
                         if not (side.covers(hn) if need_parity else side.lo <= hn <= side.hi):
                             continue
                         span = side.to_hn - side.from_hn
                         hits.append(interpolate(seg.line, (hn - side.from_hn) / span if span else 0.5))
-                if hits and need_zip:
-                    return hits[0][0], hits[0][1], name
                 if hits:
-                    break
-            if hits and _spread_km(hits) <= CLUSTER_KM:
-                return hits[0][0], hits[0][1], name
+                    return hits[0][0], hits[0][1], name
         return None
-
-
-CLUSTER_KM = 1.0
-
-
-def _spread_km(points: list[tuple[float, float]]) -> float:
-    lat0, lon0 = points[0]
-    k = math.cos(math.radians(lat0))
-    return max(111.2 * math.hypot(lat - lat0, (lon - lon0) * k) for lat, lon in points)
 
 
 def zip_centroids(gazetteer_rows: Iterable[Mapping[str, str]]) -> dict[str, tuple[float, float]]:
