@@ -10,6 +10,15 @@ recorded live with --valhalla-url). Outputs (outside git, Director decision 1):
 * ``p01-santa-clara.pmtiles``: layers ``cells`` (per-cell verdicts) and ``centers`` (the same
   point rule as the static viewer), Mapbox Vector Tiles in PMTiles v3, zooms 8 to 12.
 
+First stretch: the matrix measures drive time from the road each cell centre was snapped to
+(``source_snap_m``, see record_p01_routing.py). Every pair time here adds that straight-line
+distance at FIRST_STRETCH_KMH (20 km/h, ``--first-stretch-kmh``). The router's own speeds in these
+tiles for the roads cell centres land on: paved service roads 20 or 25 km/h, driveways 10, gravel
+service roads 12, dirt tracks 2 (hiking grade, not a driving speed). 20 km/h is the slower of the
+two paved service road speeds, because a long first stretch is usually a rural drive or ranch road.
+No detour factor is applied. A matrix without ``source_snap_m`` (the first 2026-12-22 run) gets no
+first stretch.
+
 Tiles are written with pmtiles + mapbox-vector-tile instead of tippecanoe (not installed in the
 sandbox). Each feature is clipped per tile by the encoder; no simplification is applied.
 
@@ -61,9 +70,32 @@ REL = P01Releases(
     cdss_homes="cdss_ccl_fcch_2025-05-27",
 )
 EXTENT = 4096
+FIRST_STRETCH_KMH = 20.0
 
 
-def load_region(tables: Path, matrix: Path, minutes: int) -> tuple[RegionAllocation, list[dict[str, Any]]]:
+def first_stretch_seconds(snap_m: float | None, kmh: float) -> float:
+    """Seconds to cover a cell centre's snap distance at ``kmh`` (no snap recorded = 0)."""
+    if kmh <= 0:
+        raise ValueError("first-stretch speed must be positive")
+    return 0.0 if snap_m is None else float(snap_m) / (kmh / 3.6)
+
+
+def load_snaps(matrix_doc: dict[str, Any]) -> dict[str, float | None]:
+    snaps = matrix_doc.get("source_snap_m") or [None] * len(matrix_doc["sources_h3_r8"])
+    return dict(zip(matrix_doc["sources_h3_r8"], snaps, strict=True))
+
+
+def first_stretch_rows(snap_m: float, kmh: float) -> list[dict[str, Any]]:
+    """Feature rows that ground the memo's first-stretch line (ADR-004)."""
+    return [
+        {"feature_id": "first_stretch_m", "value": round(snap_m), "unit": "m", "release_id": REL.matrix},
+        {"feature_id": "param_first_stretch_kmh", "value": kmh, "unit": "km/h", "release_id": REL.matrix},
+    ]
+
+
+def load_region(
+    tables: Path, matrix: Path, minutes: int, kmh: float = FIRST_STRETCH_KMH
+) -> tuple[RegionAllocation, list[dict[str, Any]]]:
     kids = {
         str(r["h3_r8"]): int(r["children_0_5"])
         for r in pq.read_table(tables / "children.parquet").to_pylist()
@@ -79,12 +111,14 @@ def load_region(tables: Path, matrix: Path, minutes: int) -> tuple[RegionAllocat
         for r in fac
     ]
     tgt = m["facility_target"]
+    snaps = load_snaps(m)
     travel: dict[tuple[str, str], float] = {}
     for cell, row in zip(m["sources_h3_r8"], m["durations"], strict=True):
+        extra = first_stretch_seconds(snaps[cell], kmh)
         for f in fac:
             s = row[tgt[f["facility_id"]]]
             if s is not None:
-                travel[(cell, f["facility_id"])] = s / 60.0
+                travel[(cell, f["facility_id"])] = (s + extra) / 60.0
     return allocate_region(kids, seats, travel, minutes=minutes), fac
 
 
@@ -213,6 +247,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--matrix", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--valhalla-url", default=None, help="record the isochrone live instead of replaying")
+    ap.add_argument(
+        "--first-stretch-kmh",
+        type=float,
+        default=FIRST_STRETCH_KMH,
+        help="speed for the cell-centre-to-road distance added to every drive time",
+    )
     a = ap.parse_args(argv)
     out = a.out.resolve()
     if out == ROOT or ROOT in out.parents:
@@ -223,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     regions: dict[int, RegionAllocation] = {}
     fac: list[dict[str, Any]] = []
     for minutes in (10, 15, 20):
-        region, fac = load_region(a.tables, a.matrix, minutes)
+        region, fac = load_region(a.tables, a.matrix, minutes, a.first_stretch_kmh)
         regions[minutes] = region
         cells = list(region.cells.values())
         abst = [c for c in cells if c.children_0_5 > 0 and c.zip_centroid_seat_share > 0.5]
@@ -239,6 +279,7 @@ def main(argv: list[str] | None = None) -> int:
             "gap_children": round(sum(c.gap_seats for c in gap), 1),
             "total_seats": region.total_seats,
             "double_count_factor": round(region.double_count_factor, 3),
+            "first_stretch_kmh": a.first_stretch_kmh,
         }
     (out / "sensitivity.json").write_text(json.dumps(sens, indent=1) + "\n", encoding="utf-8")
 
@@ -250,8 +291,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     cell = region.cells[origin]
     rows = feature_rows(cell, region, diff, REL)
+    snap = load_snaps(json.loads(a.matrix.read_text(encoding="utf-8")))[origin]
+    first = None if snap is None else (float(snap), a.first_stretch_kmh)
+    if first is not None:
+        rows += first_stretch_rows(*first)
     allowed = {REL.acs, REL.cdss, REL.routing, REL.matrix, str(REL.cdss_homes)}
-    memo, findings = build_memo(cell, region, diff, REL, rows, allowed, datetime.now(UTC), synthetic=False)
+    memo, findings = build_memo(
+        cell, region, diff, REL, rows, allowed, datetime.now(UTC), synthetic=False, first_stretch=first
+    )
     if findings:
         print(f"memo failed grounding: {findings}", file=sys.stderr)
         return 1

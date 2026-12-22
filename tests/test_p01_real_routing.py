@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -245,3 +246,84 @@ def test_memo_cites_the_family_home_file_when_it_is_separate() -> None:
     rel = P01Releases("acs_2024", "cdss_c_2025", "osm_2026", "osm_2026", cdss_homes="cdss_h_2025")
     body = render_memo(_Cell(), _Region(), _Diff(), rel, synthetic=False)  # type: ignore[arg-type]
     assert "[src:cdss_c_2025] [src:cdss_h_2025]" in body and "county build" in body
+
+
+# --- first stretch (cell centre -> snapped road), SYNTHETIC inputs only -----------------------------
+
+
+def test_first_stretch_seconds_uses_the_stated_speed() -> None:
+    import build_p01_memo_tiles as mt
+
+    assert mt.FIRST_STRETCH_KMH == 20.0
+    assert mt.first_stretch_seconds(1000.0, 20.0) == 180.0  # 1 km at 20 km/h = 3 minutes
+    assert mt.first_stretch_seconds(None, 20.0) == 0.0
+    try:
+        mt.first_stretch_seconds(10.0, 0.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("a zero speed must be refused")
+
+
+def test_load_region_adds_the_first_stretch_to_every_pair(tmp_path: Path) -> None:
+    import build_p01_memo_tiles as mt
+
+    near, far = (h3.latlng_to_cell(37.30 + 0.01 * k, -121.90, 8) for k in range(2))
+    pq.write_table(
+        pa.Table.from_pylist([{"h3_r8": near, "children_0_5": 10}, {"h3_r8": far, "children_0_5": 10}]),
+        tmp_path / "children.parquet",
+    )
+    fac = [
+        {
+            "facility_id": "F1",
+            "h3_r8": near,
+            "licensed_capacity": 20,
+            "location_precision": "street",
+            "kind": "childcare_center",
+            "geom": shapely.to_wkb(shapely.Point(-121.90, 37.30)),
+        }
+    ]
+    pq.write_table(pa.Table.from_pylist(fac), tmp_path / "facility.parquet")
+    doc: dict[str, Any] = {
+        "sources_h3_r8": [near, far],
+        "targets_latlon": [[37.30, -121.90]],
+        "facility_target": {"F1": 0},
+        "durations": [[540], [540]],  # 9 minutes on the network for both cells
+    }
+    plain = tmp_path / "plain.json"
+    plain.write_text(json.dumps(doc), encoding="utf-8")
+    snapped = tmp_path / "snapped.json"
+    snapped.write_text(json.dumps({**doc, "source_snap_m": [10.0, 500.0]}), encoding="utf-8")
+    # +500 m at 20 km/h = +90 s: the far cell drops out of a 10-minute catchment, the near one stays
+    region, _ = mt.load_region(tmp_path, snapped, 10)
+    assert region.cells[near].raw_seats_in_reach == 20 and region.cells[far].raw_seats_in_reach == 0
+    region, _ = mt.load_region(tmp_path, plain, 10)  # an old matrix has no snap: no first stretch
+    assert region.cells[far].raw_seats_in_reach == 20
+
+
+def test_memo_states_the_first_stretch_and_stays_grounded() -> None:
+    import build_p01_memo_tiles as mt
+
+    from spine.decision.grounding_verifier import FeatureRow, verify
+    from spine.surface.p01_memo import render_memo
+
+    class _Cell:
+        h3_r8, minutes, children_0_5 = "8828347029fffff", 15, 10
+        seats_per_child, allocated_seats, gap_seats = 0.5, 5.0, 5.0
+        facilities_in_reach, raw_seats_in_reach = 2, 30
+
+    class _Region:
+        total_seats, simple_ratio_seats_counted, double_count_factor = 30, 60, 2.0
+
+    class _Diff:
+        radius_mi, minutes, jaccard, radius_only, iso_only = 2.0, 15, 0.5, 1, 2
+
+    body = render_memo(_Cell(), _Region(), _Diff(), mt.REL, synthetic=False, first_stretch=(1234.4, 20.0))  # type: ignore[arg-type]
+    (line,) = [x for x in body.splitlines() if "centre" in x]
+    assert "1,234 m" in line and "20 km/h" in line and f"[src:{mt.REL.matrix}]" in line
+    rows = [
+        FeatureRow(r["feature_id"], Decimal(str(r["value"])), r["unit"], r["release_id"])
+        for r in mt.first_stretch_rows(1234.4, 20.0)
+    ]
+    assert verify(line, rows, {mt.REL.matrix}) == []
+    assert "centre" not in render_memo(_Cell(), _Region(), _Diff(), mt.REL, synthetic=False)  # type: ignore[arg-type]

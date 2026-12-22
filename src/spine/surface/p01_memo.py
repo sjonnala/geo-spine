@@ -35,7 +35,12 @@ BANNED_TERMS = ("desert",)
 
 
 def render_memo(
-    cell: CellGap, region: RegionAllocation, diff: DiffResult, rel: P01Releases, synthetic: bool = True
+    cell: CellGap,
+    region: RegionAllocation,
+    diff: DiffResult,
+    rel: P01Releases,
+    synthetic: bool = True,
+    first_stretch: tuple[float, float] | None = None,
 ) -> str:
     """2SFCA memo. Ratios print with 4 decimals so ordinary rounding stays inside the verifier's
     0.5% tolerance (G-103 finding 1); no statute numbers in prose (G-103 finding 2)."""
@@ -74,11 +79,24 @@ def render_memo(
         f"- A {radius}-mile radius and the {diff.minutes}-minute drive-time area around this cell overlap "
         f"with a Jaccard index of {diff.jaccard:.3f}: the radius adds {diff.radius_only:,} unreachable "
         f"cells and misses {diff.iso_only:,} reachable ones [src:{r}]",
+        *_first_stretch_line(first_stretch, x),
         "",
         FFN_DISCLAIMER,
         "",
     ]
     return "\n".join(lines)
+
+
+def _first_stretch_line(first_stretch: tuple[float, float] | None, matrix_release: str) -> list[str]:
+    """Real builds add the cell-centre-to-road distance to every drive time; say how much."""
+    if first_stretch is None:
+        return []
+    metres, kmh = first_stretch
+    return [
+        f"- Drive times start at this cell's centre: the {metres:,.0f} m to the nearest residential or "
+        f"bigger road is added at {kmh:g} km/h, the slower paved service road speed in the router "
+        f"tiles [src:{matrix_release}]"
+    ]
 
 
 def build_memo(
@@ -90,8 +108,9 @@ def build_memo(
     allowed_releases: set[str],
     generated_at: datetime,
     synthetic: bool = True,
+    first_stretch: tuple[float, float] | None = None,
 ) -> tuple[Memo, list[Finding]]:
-    body = render_memo(cell, region, diff, rel, synthetic)
+    body = render_memo(cell, region, diff, rel, synthetic, first_stretch)
     frows = [FeatureRow(x["feature_id"], Decimal(str(x["value"])), x["unit"], x["release_id"]) for x in rows]
     findings = verify(body, frows, allowed_releases)
     memo = Memo(
