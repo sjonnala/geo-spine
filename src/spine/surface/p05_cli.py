@@ -8,11 +8,13 @@
 of ``spine.compute.p05_layers.summarise_plot`` per plot.
 
 The producer salt is read from the ``P05_PRODUCER_SALT`` environment variable only, so it never
-lands in shell history or a committed file. Without it, ``producer_hash`` is null.
+lands in shell history or a committed file. Without it, ``producer_hash`` is null. A salt shorter
+than 16 characters is refused (exit 3) and is never printed.
 
 Output: the receipt as canonical JSON (to ``--out`` or stdout) and one summary line on stderr with
 counts only. No producer name, address or property value is ever printed.
-Exit codes: 0 released, 1 pre-flight rejected the file, 2 grounding blocked the release.
+Exit codes: 0 released, 1 pre-flight rejected the file, 2 grounding blocked the release, 3 the
+producer salt is too short.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from typing import Any
 from spine.compute.p05_layers import LayerSummary
 from spine.compute.p05_preflight import COMMODITIES, validate_feature_collection
 from spine.decision.p05_config import P05Config, load_config
+from spine.identity.p05_producer import WeakSaltError
 from spine.surface.p05_receipt import build_receipt, canonical
 
 SALT_ENV = "P05_PRODUCER_SALT"
@@ -64,7 +67,11 @@ def run(argv: list[str] | None = None) -> int:
         print("layers file needs data_mode 'synthetic' or 'real'", file=sys.stderr)
         return 1
     ts = datetime.fromisoformat(a.generated_at.replace("Z", "+00:00")) if a.generated_at else None
-    report = validate_feature_collection(raw, a.commodity, producer_salt=os.environ.get(SALT_ENV) or None)
+    try:
+        report = validate_feature_collection(raw, a.commodity, producer_salt=os.environ.get(SALT_ENV) or None)
+    except WeakSaltError as e:
+        print(f"{SALT_ENV}: {e}", file=sys.stderr)
+        return 3
     receipt = build_receipt(
         report, _layers(layers_doc), cfg, input_bytes=raw, data_mode=mode, generated_at=ts
     )

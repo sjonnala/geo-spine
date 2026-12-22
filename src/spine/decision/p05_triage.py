@@ -7,13 +7,16 @@ for a human reviewer, never a verdict (board ruling 1):
 - ``not_assessable``: no geometry (Art. 4a(5) postal address only), a pre-flight rejection, or a
   layer with no valid pixel. Nothing remote can be said.
 - ``red``: forest at the 2020 cut-off (JRC GFC2020) and Hansen loss in 2021..2025 at or above the
-  red area, with the AlphaEarth delta agreeing when ``red_requires_delta_agreement`` is on.
+  red area, with the AlphaEarth delta agreeing (``red_requires_delta_agreement``, fixed on by
+  Director decision 2: a missing delta beside Hansen loss is a disagreement, so amber).
 - ``amber``: anything a person should look at: some post-cut-off loss below the red area, a
   surface change seen only by AlphaEarth (detection only, it never makes red alone), or layers that
   disagree (Hansen loss where JRC saw no forest; Hansen loss with no AlphaEarth change).
 - ``green``: no post-cut-off loss and no surface change above threshold.
 
-Layer roles follow board ruling 2. Thresholds come from ``P05Config`` (UNCONFIRMED_SYNTHETIC).
+Layer roles follow Director decision 2 (``P05Config.baseline_roles``): JRC GFC2020 answers "forest
+at the cut-off", Hansen answers "loss after it", AlphaEarth only corroborates. Thresholds come from
+``P05Config`` and stay PLACEHOLDERS (UNCONFIRMED_SYNTHETIC) until hand-labelled plots calibrate them.
 """
 
 from __future__ import annotations

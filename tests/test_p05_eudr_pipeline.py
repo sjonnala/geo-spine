@@ -16,16 +16,17 @@ from typing import Any
 
 import numpy as np
 import pytest
+import yaml
 
 from spine.compute import embedding_delta as ed
 from spine.compute import p05_layers as pl
 from spine.compute.p05_layers import LayerSummary
 from spine.compute.p05_preflight import PlotPreflight, validate_feature_collection
 from spine.decision import p05_grounding as pg
-from spine.decision.p05_config import LayerPins, P05Config, config_from_dict, load_config
+from spine.decision.p05_config import BaselineRoles, LayerPins, P05Config, config_from_dict, load_config
 from spine.decision.p05_grounding import LEGAL_CONSTANTS, ground_memo
 from spine.decision.p05_triage import REASONS, STATUSES, triage_plot
-from spine.identity.p05_producer import normalise_name, producer_hash
+from spine.identity.p05_producer import WeakSaltError, normalise_name, producer_hash
 from spine.surface import p05_receipt as rc
 from spine.surface.p05_cli import run
 
@@ -34,11 +35,12 @@ FX = ROOT / "tests" / "fixtures" / "p05"
 PLOTS = FX / "plots_synthetic.geojson"
 LAYERS = FX / "layers_synthetic.json"
 CONFIG = ROOT / "data" / "config" / "p05_triage_config.json"
+SALT = "test-salt-0123456789"
 TS = datetime(2026, 12, 7, tzinfo=UTC)
 SENTINEL = "SENTINEL-PRODUCER-NAME-c41d"
 ADDR = "SYNTHETIC POSTAL ADDRESS"
 # Pre-registration: the default config's hash. Changing a threshold or a pin must change this line.
-PINNED_CONFIG_HASH = "c1aae04e04f118e6bbb71667ece4b628c701e33ee0e8c6f7849e8bdfd65aeb3b"
+PINNED_CONFIG_HASH = "11d95da8b6b0b70689e0bf5da9b8334703a0181f91a80f090d27e70d11845548"
 
 
 def _fixture_layers() -> dict[str, LayerSummary]:
@@ -53,7 +55,7 @@ def _with_names() -> bytes:
     return json.dumps(doc).encode()
 
 
-def _receipt(raw: bytes | None = None, salt: str | None = "test-salt", **kw: Any) -> dict[str, Any]:
+def _receipt(raw: bytes | None = None, salt: str | None = SALT, **kw: Any) -> dict[str, Any]:
     raw = raw if raw is not None else PLOTS.read_bytes()
     report = validate_feature_collection(raw, "cocoa", producer_salt=salt)
     return rc.build_receipt(
@@ -155,10 +157,11 @@ def test_aef_delta_never_makes_red_on_its_own() -> None:
     assert triage_plot(_plot(), LayerSummary(1.0, 0.0, 1.99, 100), cfg).status == "amber"
 
 
-def test_red_without_delta_agreement_is_a_labelled_switch() -> None:
-    cfg = P05Config(red_requires_delta_agreement=False)
-    assert triage_plot(_plot(), LayerSummary(0.8, 1.2, 0.01, 100), cfg).status == "red"
-    assert cfg.config_hash != P05Config().config_hash
+def test_red_without_delta_agreement_is_refused_by_director_decision_2() -> None:
+    # Hansen loss with no AlphaEarth change is a disagreement, and disagreement goes amber.
+    assert triage_plot(_plot(), LayerSummary(0.8, 1.2, 0.01, 100), P05Config()).status == "amber"
+    with pytest.raises(ValueError, match="disagreement"):
+        P05Config(red_requires_delta_agreement=False)
 
 
 def test_not_assessable_cases() -> None:
@@ -272,7 +275,7 @@ def test_fixture_triage_covers_every_branch() -> None:
 
 def test_receipt_required_fields() -> None:
     r = _receipt()
-    assert r["schema_version"] == "p05-audit-receipt/1.0"
+    assert r["schema_version"] == "p05-audit-receipt/1.1"
     assert r["generated_at_utc"] == "2026-12-07T00:00:00Z"
     assert r["cut_off_date"] == "2020-12-31"
     assert r["application_dates"]["operators_traders_downstream"] == "2026-12-30"
@@ -327,24 +330,55 @@ def test_no_verdict_words_anywhere_in_the_receipt() -> None:
 
 def test_zero_producer_name_leak_in_receipt_with_and_without_salt() -> None:
     raw = _with_names()
-    for salt in ("test-salt", None):
+    for salt in (SALT, None):
         r = _receipt(raw, salt=salt)
         s = rc.canonical(r)
         assert SENTINEL not in s and SENTINEL.lower() not in s.lower()
         assert ADDR not in s
         assert "ProducerName" not in s and "PostalAddress" not in s
-    hashed = _receipt(raw, salt="test-salt")
-    assert {p["producer_hash"] for p in hashed["plots"]} == {producer_hash(SENTINEL, "test-salt")}
+    hashed = _receipt(raw, salt=SALT)
+    assert {p["producer_hash"] for p in hashed["plots"]} == {producer_hash(SENTINEL, SALT)}
     assert all(p["producer_hash"] is None for p in _receipt(raw, salt=None)["plots"])
 
 
 def test_producer_hash_rules() -> None:
-    h = producer_hash("  Ama  Mensah ", "s1")
-    assert h == producer_hash("ama mensah", "s1") and h is not None and len(h) == 64
-    assert producer_hash("ama mensah", "s2") != h
+    s1, s2 = "salt-one-0123456789", "salt-two-0123456789"
+    h = producer_hash("  Ama  Mensah ", s1)
+    assert h == producer_hash("ama mensah", s1) and h is not None and len(h) == 64
+    assert producer_hash("ama mensah", s2) != h
     assert producer_hash("ama mensah", None) is None
-    assert producer_hash("", "s1") is None and producer_hash(None, "s1") is None
+    assert producer_hash("", s1) is None and producer_hash(None, s1) is None
     assert normalise_name("Ａｍａ") == normalise_name("ａｍａ")
+
+
+def test_short_salt_is_refused_without_echoing_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    weak = "guessable"
+    with pytest.raises(WeakSaltError) as e:
+        producer_hash("ama mensah", weak)
+    assert weak not in str(e.value)
+    with pytest.raises(WeakSaltError):
+        validate_feature_collection(_with_names(), "cocoa", producer_salt=weak)
+    plots = tmp_path / "plots.geojson"
+    plots.write_bytes(_with_names())
+    monkeypatch.setenv("P05_PRODUCER_SALT", weak)
+    args = [str(plots), "--commodity", "cocoa", "--layers", str(LAYERS), "--config", str(CONFIG)]
+    assert run(args) == 3
+    cap = capsys.readouterr()
+    assert weak not in cap.out + cap.err and "at least 16 characters" in cap.err
+
+
+def test_salt_never_reaches_the_receipt_and_dedup_counts_hashes() -> None:
+    salt = "secret-salt-never-logged-01"
+    r = _receipt(_with_names(), salt=salt)
+    assert salt not in rc.canonical(r)
+    sub = r["submission"]
+    # every plot carries the one sentinel producer: one distinct hash across all plots
+    assert sub["producer_hash_count"] == 1
+    assert sub["plots_with_producer_hash"] == sub["plot_count"]
+    none = _receipt(_with_names(), salt=None)["submission"]
+    assert none["producer_hash_count"] == 0 and none["plots_with_producer_hash"] == 0
 
 
 def test_grounding_failure_blocks_release(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -376,7 +410,7 @@ def test_cli_end_to_end_no_leak_in_any_output(
     plots = tmp_path / "plots.geojson"
     plots.write_bytes(_with_names())
     out = tmp_path / "receipt.json"
-    monkeypatch.setenv("P05_PRODUCER_SALT", "cli-salt")
+    monkeypatch.setenv("P05_PRODUCER_SALT", "cli-salt-0123456789")
     caplog.set_level(logging.DEBUG)
     args = [str(plots), "--commodity", "cocoa", "--layers", str(LAYERS), "--config", str(CONFIG)]
     code = run([*args, "--generated-at", "2026-12-07T00:00:00Z", "--out", str(out)])
@@ -431,3 +465,53 @@ def test_committed_fixtures_match_generator() -> None:
 def test_no_producer_name_in_committed_p05_files() -> None:
     for path in [*FX.iterdir(), CONFIG]:
         assert "ProducerName" not in path.read_text(encoding="utf-8"), path.name
+
+
+# --- Director decisions of 2026-12-22 -------------------------------------------------------------------
+
+
+def test_scope_and_baseline_roles_are_pre_registered() -> None:
+    cfg = P05Config()
+    d = cfg.as_dict()
+    assert d["product_scope"] == "evidence_pack"
+    assert d["baseline_roles"] == {
+        "forest_2020": "jrc_gfc2020",
+        "loss_after_cut_off": "hansen_gfc",
+        "surface_change": "aef_cos_delta",
+        "surface_change_use": "corroboration_only",
+        "disagreement": "amber",
+    }
+    with pytest.raises(ValueError, match="evidence pack"):
+        P05Config(product_scope="attestation")  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="corroboration only"):
+        P05Config(baseline_roles=BaselineRoles(surface_change_use="primary"))  # type: ignore[arg-type]
+    better = P05Config(baseline_roles=BaselineRoles(forest_2020="some_better_2020_map"))
+    assert better.config_hash != cfg.config_hash  # a baseline swap is a new pre-registration
+
+
+def test_layer_pins_name_catalog_rows_and_jrc_is_v3() -> None:
+    doc = yaml.safe_load((ROOT / "data/catalog/releases.yaml").read_text(encoding="utf-8"))
+    rows = {r["release_id"]: r for r in doc["releases"]}
+    pins = P05Config().layers
+    assert pins.jrc_gfc2020_version == "V3"
+    jrc, hansen = rows[pins.jrc_gfc2020_release_id], rows[pins.hansen_gfc_release_id]
+    assert jrc["source_id"] == "jrc_gfc2020" and "V3" in jrc["notes"]
+    assert hansen["source_id"] == "hansen_gfc" and pins.hansen_gfc_version in hansen["url"]
+    # pending until the first download fills a sha256 per file; never publishable before that
+    assert jrc["status"] == hansen["status"] == "pending_download"
+
+
+def test_upgrade_register_lists_every_pinned_item() -> None:
+    doc = (ROOT / "docs/products/P05-EUDR-evidence-pack.md").read_text(encoding="utf-8")
+    register = doc.split("## Upgrade register", 1)[1]
+    items = (
+        "JRC GFC2020",
+        "Hansen GFC",
+        "AlphaEarth",
+        "Better forest baseline",
+        "Product scope",
+        "Delta and loss thresholds",
+        "Regulation",
+    )
+    for item in items:
+        assert item in register, item

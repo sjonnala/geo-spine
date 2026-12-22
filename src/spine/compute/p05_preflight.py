@@ -31,7 +31,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from spine.identity.p05_producer import PRODUCER_NAME_KEY, producer_hash
+from spine.identity.p05_producer import PRODUCER_NAME_KEY, check_salt, producer_hash
 
 METHOD_VER = "1.0.0"
 R_AUTHALIC_M = 6371007.181  # WGS84 authalic sphere radius
@@ -403,7 +403,10 @@ def _feature(feat: object, index: int, commodity: str, salt: str | None, seen: s
 def validate_feature_collection(
     data: str | bytes, commodity: str, *, producer_salt: str | None = None
 ) -> PreflightReport:
-    """Pre-flight one plot file. ``commodity`` is one of ``COMMODITIES``."""
+    """Pre-flight one plot file. ``commodity`` is one of ``COMMODITIES``. A salt shorter than
+    ``MIN_SALT_CHARS`` raises ``WeakSaltError`` before the file is read."""
+    if producer_salt is not None:
+        check_salt(producer_salt)
     if commodity not in COMMODITIES:
         raise ValueError(f"unknown commodity {commodity!r}; expected one of {', '.join(COMMODITIES)}")
     raw = data.encode("utf-8") if isinstance(data, str) else data

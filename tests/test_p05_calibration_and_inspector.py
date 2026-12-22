@@ -1,4 +1,5 @@
-"""Product 05 calibration harness (res-7 block split, freeze-hash-score-once, leakage guard) and the
+"""Product 05 calibration harness (CI calibrate / GH held out, independent hand labels only, res-7
+block leakage guard, freeze-hash-pre-register-score-once as in Product 03) and the
 static Receipt Inspector (single file, no network, Web Crypto hash parity with p05_receipt through
 node). Synthetic plots only: these tests check the harness and the page, not real thresholds."""
 
@@ -59,9 +60,54 @@ def test_splits_are_whole_res7_blocks_and_disjoint(split: Any, report: dict[str,
     assert all(h3_resolution(p.block_r7) == 7 for p in c + h)
     assert not {p.block_r7 for p in c} & {p.block_r7 for p in h}
     assert report["splits"]["shared_blocks"] == 0
-    n = len(c) + len(h)
-    assert abs(len(c) / n - proto.cal_frac) <= proto.frac_tol
+    assert {p.region for p in c} == {"CI"} and {p.region for p in h} == {"GH"}
+    assert report["splits"]["calibration"]["region"] == "CI"
+    assert report["splits"]["held_out"]["region"] == "GH"
     assert report["splits"]["calibration"]["plots"] == len(c)
+
+
+def test_hansen_derived_labels_are_refused_as_circular(split: Any) -> None:
+    c, h, proto = split
+    with pytest.raises(cal.CircularLabelError):
+        cal.CalibrationProtocol(label_source="hansen_loss")
+    circular = [dataclasses.replace(p, label_source="hansen_loss") for p in c]
+    with pytest.raises(cal.CircularLabelError):
+        cal.calibrate(circular, proto)
+    with pytest.raises(cal.CircularLabelError):
+        cal.split_blocks([*circular, *h], proto)
+
+
+def test_plots_outside_the_two_regions_are_refused(split: Any) -> None:
+    c, h, proto = split
+    with pytest.raises(ValueError, match="regions outside"):
+        cal.split_blocks([*c, dataclasses.replace(h[0], region="NG")], proto)
+    frozen = cal.calibrate(c, proto)
+    with pytest.raises(cal.CalibrationLeakageError, match="held-out region"):
+        cal.HoldoutScorer(frozen, proto).score(c, [dataclasses.replace(p, region="CI") for p in h])
+
+
+def test_preregistration_is_committed_and_gates_the_held_out_region(
+    split: Any, report: dict[str, Any]
+) -> None:
+    committed = json.loads((FX / "prereg.json").read_text(encoding="utf-8"))
+    assert committed == report["preregistration"]
+    assert committed["calibration_region"] == "CI" and committed["held_out_region"] == "GH"
+    assert committed["label_source"] == "hand_labelled"
+    assert committed["calibration_status"] == "UNCONFIRMED_SYNTHETIC"
+    c, h, proto = split
+    frozen = cal.calibrate(c, proto)
+    assert frozen.frozen_sha256 == committed["frozen_sha256"]
+    opened: list[int] = []
+
+    def load() -> list[cal.LabelledPlot]:
+        opened.append(1)
+        return h
+
+    with pytest.raises(cal.CalibrationLeakageError, match="not opened"):
+        cal.score_held_out(frozen, proto, c, "0" * 64, load)
+    assert opened == []
+    out = cal.score_held_out(frozen, proto, c, committed["frozen_sha256"], load)
+    assert opened == [1] and set(out) == set(committed["thresholds"])
 
 
 def test_thresholds_come_from_grid_and_held_out_metrics_are_sane(report: dict[str, Any]) -> None:
@@ -199,7 +245,7 @@ def _receipt(salt: str | None, **kw: Any) -> dict[str, Any]:
 @NODE
 def test_inspector_hash_parity_with_python(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     sample = _sample_gen().sample_receipt_text()
-    salted = _receipt("parity-salt")
+    salted = _receipt("parity-salt-0123456789")
     real = rc.build_memo
     monkeypatch.setattr(rc, "build_memo", lambda p, t, c: real(p, t, c) + " Loss was 99 ha.")
     blocked = _receipt(None)
