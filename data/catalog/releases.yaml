@@ -1,7 +1,8 @@
 # data/catalog/releases.yaml: the only place a source URL may appear (ADR-001, ADR-003).
 #
 # Seeded from the APPROVED G-101 "Pinned source catalog" (11 rows) plus acs5_2023 (see its notes).
-# Every row here is status: pending_download. Its release_id is a proposal, its url is the landing
+# Rows are status: pending_download unless marked pinned (CDSS, ACS 2024, TIGER and OSM were pinned
+# on 2026-12-22 from real downloads). A pending row's release_id is a proposal, its url is the landing
 # page, and sha256 + the dated file URL are filled on first download. A pending row passes catalog
 # validation but can never feed a published build (spine.catalog.releases.assert_publishable).
 # CI and tests use the synthetic fixture catalog at tests/fixtures/releases.fixture.yaml instead.
@@ -23,20 +24,43 @@ releases:
       Structure points; undamaged structures recorded only since 2018. YEARBUILT=1900 looks like a
       placeholder and parcel-joined fields are noisy [V].
 
-  - release_id: cdss_ccl_2026-11-02
+  - release_id: cdss_ccl_centers_2025-05-27
     source_id: cdss_ccl
-    vintage: "2026-11-02"  # last updated [V]
-    url: https://data.chhs.ca.gov/dataset/community-care-licensing-facilities
+    vintage: "2025-05-27"  # CKAN resource last_modified; rows carry file_date 05252025 [V 2026-12-22]
+    url: https://data.chhs.ca.gov/dataset/46ffcbdf-4874-4cc1-92c2-fb715e3ad014/resource/7aed8063-cea7-4367-8651-c81643164ae0/download/tmpwya01y9s.csv
+    sha256: c91556eb5663e6efdde881227c600188cf41060ae2381cba435c554b949de035
+    retrieved_at: "2026-12-22T13:36:21Z"
     license_spdx: LicenseRef-CHHS-Terms-of-Use
     license_class: restricted
     commercial_ok: false
-    status: pending_download
+    status: pinned
     notes: >-
-      data.gov says CC-BY but CHHS shows "No License Provided" and its Terms require approval for
-      commercial use [V]; stricter reading pinned [D]. Family child care home street addresses are
-      restricted (H&SC 1596.86) [V], so FCCHs are zip_centroid or suppressed. Exact column names
-      and lat/long availability are [U]: check on first download. Licensee names never leave
-      curation (ADR-005 P1).
+      Child Care Centers CSV, 4,005,282 bytes, 19,426 rows statewide; Santa Clara 1,215 rows
+      (789 LICENSED, 52,756 licensed seats) [V 2026-12-22]. Columns: facility_type, facility_number,
+      facility_name, licensee, facility_administrator, facility_telephone_number, facility_address,
+      facility_city, facility_state, facility_zip, county_name, regional_office, facility_capacity,
+      facility_status, license_first_date, closed_date, file_date. No latitude/longitude: centers need
+      geocoding from facility_address. data.gov says CC-BY but CHHS shows "No License Provided" and
+      its Terms require approval for commercial use [V]; stricter reading pinned [D]. Licensee,
+      administrator and phone never leave curation (ADR-005 P1). The CHHS file name is a random
+      tmp string that can change on republish.
+
+  - release_id: cdss_ccl_fcch_2025-05-27
+    source_id: cdss_ccl
+    vintage: "2025-05-27"  # CKAN resource last_modified; rows carry file_date 05252025 [V 2026-12-22]
+    url: https://data.chhs.ca.gov/dataset/46ffcbdf-4874-4cc1-92c2-fb715e3ad014/resource/4b5cc48d-03b1-4f42-a7d1-b9816903eb2b/download/tmpghf_prqt.csv
+    sha256: 92dd7af79158d2f2fef7e0f58d8a4fe30cbf434166ac9d84463e523d52816640
+    retrieved_at: "2026-12-22T13:36:21Z"
+    license_spdx: LicenseRef-CHHS-Terms-of-Use
+    license_class: restricted
+    commercial_ok: false
+    status: pinned
+    notes: >-
+      Family Child Care Homes CSV, 3,718,519 bytes, 19,758 rows statewide; Santa Clara 1,239 rows
+      (805 LICENSED, 11,235 licensed seats) [V 2026-12-22]. Same 17 columns as the centers file.
+      facility_address is "Unavailable" on every Santa Clara row (H&SC 1596.86) [V], so FCCHs are
+      zip_centroid (facility_zip) or suppressed. Licensee names and phones never leave curation
+      (ADR-005 P1).
 
   - release_id: acs5_2023
     source_id: census_acs5
@@ -49,7 +73,67 @@ releases:
     notes: >-
       Added in G-201, not part of G-101's 11-row seed: Product 01 needs children aged 0-5
       (tables B01001 / B09001) and ADR-004's examples cite acs5_2023. Table choice and
-      vintage are [D]; confirm before first download.
+      vintage are [D]; confirm before first download. Superseded by acs5_2024 (pinned 2026-12-22)
+      unless the Director keeps 2023 (call 4); kept here until that call.
+
+  - release_id: acs5_2024
+    source_id: census_acs5
+    vintage: "2024"  # ACS 2020-2024 5-year, 2020 Census geography
+    url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b09001.dat
+    sha256: 99bb4e04c9ae0c33935c34599a10ed0eac5b290cf2b9d219560ef98076656c80
+    retrieved_at: "2026-12-22T13:37:42Z"
+    license_spdx: LicenseRef-US-Government-Public-Domain
+    license_class: public_domain
+    commercial_ok: true
+    status: pinned
+    notes: >-
+      Table-based Summary File for B09001, 26,049,955 bytes, all geographies [V 2026-12-22]. Taken
+      from www2.census.gov because api.census.gov now redirects keyless calls to missing_key.html.
+      Children 0-5 = B09001_E003 (Under 3) + E004 (3 and 4) + E005 (5), confirmed in
+      ACS20245YR_Table_Shells.txt; these sit under "In households", so group quarters are excluded.
+      Santa Clara (0500000US06085): 56,523 + 42,165 + 19,750 = 118,438. Sum of 408 tracts equals the
+      county for E001 and E003-E005 [V]. B09001 has no block-group (150) rows in this file, so
+      allocation falls back to tracts unless the Director picks B01001 (Director call 5 open).
+
+  - release_id: acs5_2024_b01001
+    source_id: census_acs5
+    vintage: "2024"
+    url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b01001.dat
+    sha256: 1637b18a96881b81e050df1cd3d5ac38a33208b9b69b40e1dbeb3c4e13718f0e
+    retrieved_at: "2026-12-22T13:37:42Z"
+    license_spdx: LicenseRef-US-Government-Public-Domain
+    license_class: public_domain
+    commercial_ok: true
+    status: pinned
+    notes: >-
+      Table-based Summary File for B01001 (sex by age), 200,356,282 bytes [V 2026-12-22]. Cross-check
+      table: under-5 = B01001_E003 (male) + E027 (female), Santa Clara 50,972 + 47,786. Published at
+      block group: 1,173 Santa Clara block groups and 408 tracts both sum to the county [V]. Gives
+      under-5 only (no age-5 split), so it is the block-group option for Director call 5.
+
+  - release_id: tiger_2024_06_tract
+    source_id: census_tiger
+    vintage: "2024"
+    url: https://www2.census.gov/geo/tiger/TIGER2024/TRACT/tl_2024_06_tract.zip
+    sha256: 8ad60e582b4d61be94ac072a4dd80d763255c0c987c616c7e6f9ffc7ee0bd318
+    retrieved_at: "2026-12-22T13:37:42Z"
+    license_spdx: LicenseRef-US-Government-Public-Domain
+    license_class: public_domain
+    commercial_ok: true
+    status: pinned
+    notes: California census tracts, TIGER/Line 2024 (2020 geography, matches ACS 2024), 32,451,946 bytes [V].
+
+  - release_id: tiger_2024_06_bg
+    source_id: census_tiger
+    vintage: "2024"
+    url: https://www2.census.gov/geo/tiger/TIGER2024/BG/tl_2024_06_bg.zip
+    sha256: 8de5b76a4e747f0eb294e8e269c75cf461cc8bb9f684cae58aca0ddfc837f77b
+    retrieved_at: "2026-12-22T13:37:42Z"
+    license_spdx: LicenseRef-US-Government-Public-Domain
+    license_class: public_domain
+    commercial_ok: true
+    status: pinned
+    notes: California block groups, TIGER/Line 2024, 52,616,990 bytes [V]. Used only if Director call 5 picks block groups.
 
   - release_id: google_aef_2025
     source_id: google_aef
@@ -64,19 +148,25 @@ releases:
       dataset is produced by Google and Google DeepMind." Pull the COGs from GCS or Source
       Cooperative to avoid Earth Engine platform terms, which are paid for commercial use [D].
 
-  - release_id: osm_geofabrik_ca_2026-11-20
+  - release_id: osm_geofabrik_ca_2026-12-21
     source_id: osm_geofabrik_ca
-    vintage: "2026-11-20"  # proposed dated extract [D]; never california-latest.osm.pbf
-    url: https://download.geofabrik.de/north-america/us.html
+    vintage: "2026-12-21"  # Geofabrik dated extract california-261221; never california-latest.osm.pbf
+    url: https://download.geofabrik.de/north-america/us/california/california-261221.osm.pbf
+    sha256: 3cfa06c063f6d761811226d0e34ff785763a4888a87c2701dc2e7c7c23eb3ca7
+    retrieved_at: "2026-12-22T14:10:46Z"
     license_spdx: ODbL-1.0
     license_class: share_alike
     commercial_ok: true
-    status: pending_download
+    status: pinned
     notes: >-
-      California extract is 1.2 GB [V]. Feeds Valhalla routing tiles; isochrone catchments are an
-      ODbL derivative database (ADR-005 L1). Build tiles on the Mac first and record peak memory
-      here. Oracle Always Free Ampere A1 is now 2 OCPU / 12 GB (was 4/24) [V2]: serve prebuilt
-      tiles there, rebuild only Bay Area-sized extracts.
+      California extract, 1,341,821,240 bytes [V 2026-12-22]. Downloaded on the Mac because
+      download.geofabrik.de resets connections from the cloud sandbox; retrieved_at is when the
+      download finished. Dated files now live under north-america/us/california/ (eight dated
+      extracts listed on 2026-12-22, no NorCal sub-region). Feeds Valhalla routing tiles; isochrone
+      catchments are an ODbL derivative database (ADR-005 L1). Bay Area clip bbox, osmium version
+      and clip sha256 go here once the clip is made. Build tiles first and record peak memory here.
+      Oracle Always Free Ampere A1 is now 2 OCPU / 12 GB (was 4/24) [V2]: serve prebuilt tiles
+      there, rebuild only Bay Area-sized extracts.
 
   - release_id: overture_transportation_2026-11
     source_id: overture_transportation
