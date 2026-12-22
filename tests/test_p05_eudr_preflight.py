@@ -339,7 +339,7 @@ def test_messages_never_carry_producer_name_or_address() -> None:
         feat(None, ProducerName=sentinel, PostalAddress=addr),
         feat(None, ProducerName=sentinel, PostalAddress=addr, OperatorCategory="micro_small_primary"),
     )
-    r = validate_feature_collection(doc, "cocoa", producer_salt="s")
+    r = validate_feature_collection(doc, "cocoa", producer_salt="preflight-salt-0123456789")
     dumped = json.dumps([p.as_dict() for p in r.plots]) + json.dumps(r.errors + r.warnings)
     assert sentinel not in dumped and addr not in dumped
     assert all(p.producer_hash and len(p.producer_hash) == 64 for p in r.plots)

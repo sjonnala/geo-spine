@@ -33,7 +33,7 @@ from spine.decision.p05_config import P05Config
 from spine.decision.p05_grounding import LEGAL_CONSTANTS, ground_memo
 from spine.decision.p05_triage import REASONS, STATUSES, TriageResult, triage_plot
 
-SCHEMA_VERSION = "p05-audit-receipt/1.0"
+SCHEMA_VERSION = "p05-audit-receipt/1.1"
 CUT_OFF_DATE = "2020-12-31"
 APPLICATION_DATES = {
     "operators_traders_downstream": "2026-12-30",
@@ -209,6 +209,10 @@ def build_receipt(
             "file_errors": list(report.errors),
             "file_warnings": list(report.warnings),
             "plot_count": len(plots),
+            # De-duplication (Director decision 5): how many distinct salted producer hashes the
+            # file holds, and how many plots carry one. Names never reach the receipt.
+            "producer_hash_count": len({p.producer_hash for p in report.plots if p.producer_hash}),
+            "plots_with_producer_hash": sum(1 for p in report.plots if p.producer_hash),
         },
         "summary": counts,
         "plots": plots,

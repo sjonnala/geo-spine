@@ -421,3 +421,38 @@ releases:
     notes: >-
       Dixie post-fire tile, UTM zone 10N; GCS generation 1759317276237567,
       md5 1e6TyfRAMF/g8MSah8iARw==, 3365218233 bytes [V 2026-11-27]. Range reads only (G-204 2.3).
+
+  # Product 05 (EUDR plot evidence pack) baselines, Director decisions 2 and 3 (Satish, 2026-12-22).
+  # Roles: JRC GFC2020 answers "forest at the 31 Dec 2020 cut-off" (primary), Hansen GFC answers
+  # "stand-replacing loss after it", the AlphaEarth delta (google_aef rows) only corroborates.
+  # Pinned in spine.decision.p05_config.LayerPins by release_id. Each row is pending: the per-file
+  # sha256 (JRC 10x10 degree tiles or the global file; Hansen tiles for the cocoa CI/GH launch slice)
+  # is filled on first download. Revisit both at each upgrade: docs/products/P05-EUDR-evidence-pack.md.
+  - release_id: jrc_gfc_2020_v3
+    source_id: jrc_gfc2020
+    vintage: "2020"  # forest cover at the EUDR cut-off; dataset version V3
+    url: https://forobs.jrc.ec.europa.eu/GFC
+    license_spdx: LicenseRef-JRC-GFC2020-free-attribution-requested
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Pinned at V3 from the JRC's own download, not Earth Engine (Director decision 3). V4 exists on
+      Earth Engine only; switch when a non-Earth-Engine V4 download is confirmed. Terms: free of
+      charge, without restriction of use; attribution with the recommended citation requested [V2,
+      G-401]. Citation: Bourgoin et al. (2025), JRC Global Forest Cover 2020, V3. Non-binding: the
+      JRC states it does not decide whether an area was forest under the Regulation [V]. Landing URL
+      not reachable from the build sandbox; check it on first download [U].
+
+  - release_id: hansen_gfc_2025_v1.13
+    source_id: hansen_gfc
+    vintage: "2025"  # v1.13 covers loss years 2001-2025; Product 05 reads 2021-2025 only
+    url: https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/download.html
+    license_spdx: CC-BY-4.0
+    license_class: permissive
+    commercial_ok: true
+    status: pending_download
+    notes: >-
+      Hansen et al. 2013, Science 342:850-853, doi:10.1126/science.1244693; v1.12 is deprecated [V,
+      G-401]. Download page answered HTTP 200 on 2026-12-22 [V]. Measures stand-replacing loss only;
+      degradation is not measured. Revisit when a v1.14 adds 2026 loss.

@@ -1,0 +1,26 @@
+{
+  "base_config_hash": "11d95da8b6b0b70689e0bf5da9b8334703a0181f91a80f090d27e70d11845548",
+  "calibration_blocks": 30,
+  "calibration_region": "CI",
+  "calibration_status": "UNCONFIRMED_SYNTHETIC",
+  "frozen_sha256": "738524785c0d3ade9dae759e88192fbb5694a2d7dc867dc9c2aa7a29d6ba28b3",
+  "held_out_region": "GH",
+  "label_source": "hand_labelled",
+  "metrics": [
+    "AUROC + res-7 block bootstrap 95% CI on the held-out region",
+    "sensitivity and specificity at the frozen threshold",
+    "Youden J on the calibration region (threshold choice only)"
+  ],
+  "pass_rules": [
+    "A threshold may replace a placeholder only if it was frozen and pre-registered before the held-out region was opened, and the held-out region was scored once.",
+    "A threshold is reported as useful only if the lower bound of its held-out AUROC CI is above 0.5.",
+    "Labels come from people reading imagery of the plot, never from Hansen, JRC or AlphaEarth.",
+    "A negative result reported honestly passes; the placeholder then stays and is labelled so."
+  ],
+  "protocol_hash": "2bd1b4bd78a3c6c5366859c7c283300343563fa4badcd5530cbfdc7ed52df382",
+  "schema": "p05-preregistration/1.0",
+  "thresholds": {
+    "aef_cos_delta_amber_p95": 0.18,
+    "hansen_loss_red_ha": 0.4
+  }
+}
