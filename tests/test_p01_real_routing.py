@@ -95,3 +95,63 @@ def test_recorder_dedupes_targets_and_batches_under_the_pair_limit(tmp_path: Pat
 
 def test_recorder_refuses_output_inside_the_repository(tmp_path: Path) -> None:
     assert rec.main(["--tables", str(tmp_path), "--out", str(ROOT / "data" / "x"), "--note", "n"]) == 2
+
+
+# --- memo + tiles (Gate G1 step 5), SYNTHETIC inputs only ------------------------------------------
+
+
+def test_real_memo_banner_replaces_the_synthetic_one() -> None:
+    import build_p01_memo_tiles  # noqa: F401  (import check: optional tile packages present)
+
+    from spine.surface import p01_memo
+
+    assert p01_memo.REAL_BANNER != p01_memo.SYNTHETIC_BANNER
+    assert not any(ch.isdigit() for ch in p01_memo.REAL_BANNER)  # never trips the grounding verifier
+
+
+def test_pmtiles_writer_round_trips_a_synthetic_cell(tmp_path: Path) -> None:
+    import gzip
+
+    import build_p01_memo_tiles as mt
+    import mapbox_vector_tile
+    from pmtiles.reader import MmapSource, Reader
+
+    c = h3.latlng_to_cell(37.30, -121.90, 8)
+    ring = [[lon, lat] for lat, lon in h3.cell_to_boundary(c)]
+    fc = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"h3_r8": c, "release_ids": ["a_2024", "b_2024"]},
+                "geometry": {"type": "Polygon", "coordinates": [[*ring, ring[0]]]},
+            }
+        ],
+    }
+    path = tmp_path / "t.pmtiles"
+    assert mt.write_pmtiles({"cells": fc}, path, minzoom=8, maxzoom=9) >= 2
+    with path.open("rb") as f:
+        r = Reader(MmapSource(f))
+        assert r.header()["max_zoom"] == 9 and "OpenStreetMap" in r.metadata()["attribution"]
+        n = 2**8
+        x = int((-121.90 + 180) / 360 * n)
+        import math
+
+        y = int((1 - math.asinh(math.tan(math.radians(37.30))) / math.pi) / 2 * n)
+        tile = mapbox_vector_tile.decode(gzip.decompress(r.get(8, x, y)))
+    (feat,) = tile["cells"]["features"]
+    assert feat["properties"] == {"h3_r8": c, "release_ids": "a_2024,b_2024"}
+
+
+def test_memo_tiles_refuses_output_inside_the_repository(tmp_path: Path) -> None:
+    import build_p01_memo_tiles as mt
+
+    args = [
+        "--tables",
+        str(tmp_path),
+        "--matrix",
+        str(tmp_path / "m.json"),
+        "--out",
+        str(ROOT / "data" / "x"),
+    ]
+    assert mt.main(args) == 2

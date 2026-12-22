@@ -27,13 +27,20 @@ FFN_DISCLAIMER = (
     "home addresses."
 )
 SYNTHETIC_BANNER = "_Synthetic fixture data for CI. These are not real Santa Clara figures._"
+REAL_BANNER = (
+    "_Real public data, internal draft: drive times are free-flow (no traffic) and centers placed by "
+    "geocoding. Not for publication until reviewed._"
+)
 BANNED_TERMS = ("desert",)
 
 
-def render_memo(cell: CellGap, region: RegionAllocation, diff: DiffResult, rel: P01Releases) -> str:
+def render_memo(
+    cell: CellGap, region: RegionAllocation, diff: DiffResult, rel: P01Releases, synthetic: bool = True
+) -> str:
     """2SFCA memo. Ratios print with 4 decimals so ordinary rounding stays inside the verifier's
     0.5% tolerance (G-103 finding 1); no statute numbers in prose (G-103 finding 2)."""
     m = cell.minutes
+    scope = "fixture region" if synthetic else "county build"
     a, c, r, x = rel.acs, rel.cdss, rel.routing, rel.matrix
     if cell.gap_seats > 0:
         gap_line = (
@@ -50,7 +57,7 @@ def render_memo(cell: CellGap, region: RegionAllocation, diff: DiffResult, rel: 
     lines = [
         f"# Santa Clara {GAP_TERM}, 2SFCA: cell {cell.h3_r8}",
         "",
-        SYNTHETIC_BANNER,
+        SYNTHETIC_BANNER if synthetic else REAL_BANNER,
         "",
         f"- Children aged {AGE_MIN} to {AGE_MAX} in this cell: {cell.children_0_5:,} [src:{a}]",
         f"- Licensed seats available per child after 2SFCA allocation: {cell.seats_per_child:.4f} "
@@ -59,7 +66,7 @@ def render_memo(cell: CellGap, region: RegionAllocation, diff: DiffResult, rel: 
         f"- Facilities reachable within a {m}-minute drive: {cell.facilities_in_reach:,}, holding "
         f"{cell.raw_seats_in_reach:,} licensed seats that this cell shares with every other cell in their "
         f"reach [src:{x}] [src:{c}]",
-        f"- Why 2SFCA: the fixture region has {region.total_seats:,} licensed seats, but a simple per-origin "
+        f"- Why 2SFCA: the {scope} has {region.total_seats:,} licensed seats, but a simple per-origin "
         f"catchment ratio counts {region.simple_ratio_seats_counted:,}, about "
         f"{region.double_count_factor:.2f} times the real supply [src:{c}]",
         f"- A {radius}-mile radius and the {diff.minutes}-minute drive-time area around this cell overlap "
@@ -80,8 +87,9 @@ def build_memo(
     rows: list[dict[str, Any]],
     allowed_releases: set[str],
     generated_at: datetime,
+    synthetic: bool = True,
 ) -> tuple[Memo, list[Finding]]:
-    body = render_memo(cell, region, diff, rel)
+    body = render_memo(cell, region, diff, rel, synthetic)
     frows = [FeatureRow(x["feature_id"], Decimal(str(x["value"])), x["unit"], x["release_id"]) for x in rows]
     findings = verify(body, frows, allowed_releases)
     memo = Memo(
