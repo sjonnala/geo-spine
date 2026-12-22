@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 Mode = Literal["live", "record", "replay"]
-ENDPOINTS = ("isochrone", "sources_to_targets", "route", "status")
+ENDPOINTS = ("isochrone", "sources_to_targets", "route", "status", "locate")
 DEFAULT_URL = "http://localhost:8002"
 
 
